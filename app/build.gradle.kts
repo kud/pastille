@@ -2,7 +2,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.compose)
@@ -10,7 +9,7 @@ plugins {
 
 android {
     namespace = "app.pastille"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.beansontoast.pastille"
@@ -68,12 +67,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_17)
-        }
     }
 
     lint {
@@ -163,6 +156,12 @@ abstract class NoNetworkCheck : DefaultTask() {
             "android.permission.CHANGE_NETWORK_STATE",
             "android.permission.REQUEST_INSTALL_PACKAGES",
         )
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 

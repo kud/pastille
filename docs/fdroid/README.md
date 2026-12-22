@@ -21,7 +21,7 @@ git fetch --tags
 ./scripts/fdroid-recipe.sh vX.Y.Z > ../fdroiddata/metadata/app.beansontoast.pastille.yml
 ```
 
-It refuses a tag whose recipe holds anything but that one build. The merge request itself must follow fdroiddata's template (`.gitlab/merge_request_templates/Default.md`) section by section, ticked: a first attempt (fdroiddata!51195, October 2026) was closed for not following it. The template asks to pay special attention to the inclusion policy's quality point 6, three months of active development, which Pastille reaches on 2027-01-04 (first commit 2026-10-04).
+It refuses a tag whose recipe holds anything but that one build. The merge request itself must follow fdroiddata's template (`.gitlab/merge_request_templates/Default.md`) section by section, ticked: a first attempt (fdroiddata!51195, October 2026) was closed for not following it. The template also requires the app to have been actively maintained in public for at least six months, which Pastille reaches on 2027-04-04 (first commit 2026-10-04): do not submit before then.
 
 ## Keeping the build reproducible
 

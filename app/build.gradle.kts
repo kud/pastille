@@ -9,7 +9,11 @@ plugins {
 
 android {
     namespace = "app.pastille"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "app.beansontoast.pastille"

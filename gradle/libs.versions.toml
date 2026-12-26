@@ -1,12 +1,12 @@
 [versions]
 agp = "9.5.3"
 kotlin = "2.5.0"
-ksp = "2.3.15"
+ksp = "2.3.16"
 serialization-json = "1.13.0"
 room = "2.8.5"
 compose-bom = "2026.12.00"
 activity-compose = "1.9.2"
-core-ktx = "1.13.1"
+core-ktx = "1.20.0"
 core-splashscreen = "1.2.0"
 exifinterface = "1.3.7"
 lifecycle = "2.8.6"
@@ -19,7 +19,7 @@ reorderable = "3.1.0"
 # Floors for vulnerable libraries that AGP, KSP and Robolectric bring in transitively; see the
 # security-floors bundle below. They never lower a version, and nothing in the APK uses them.
 floor-netty = "4.2.22.Final"
-floor-protobuf = "4.37.0"
+floor-protobuf = "4.37.1"
 floor-commons-compress = "1.28.0"
 floor-commons-io = "2.22.0"
 floor-bouncycastle = "1.87"

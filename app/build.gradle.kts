@@ -2,7 +2,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.compose)
@@ -10,7 +9,11 @@ plugins {
 
 android {
     namespace = "app.pastille"
-    compileSdk = 35
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "app.beansontoast.pastille"
@@ -68,12 +71,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_17)
-        }
     }
 
     lint {
@@ -166,8 +163,25 @@ abstract class NoNetworkCheck : DefaultTask() {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+// The same floors as the plugin classpath (root build.gradle.kts), for what KSP, Robolectric and
+// AGP's test platform resolve here. A constraint only applies where the library is already in the
+// graph, so the APKs' own classpaths are unchanged.
+configurations.configureEach {
+    if (isCanBeResolved) {
+        libs.bundles.security.floors.get().forEach {
+            dependencyConstraints.add(project.dependencies.constraints.create(it))
+        }
+    }
 }
 
 dependencies {

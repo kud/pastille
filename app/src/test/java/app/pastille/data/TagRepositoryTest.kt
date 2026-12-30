@@ -25,7 +25,7 @@ class TagRepositoryTest {
         db = Room.inMemoryDatabaseBuilder(
             ApplicationProvider.getApplicationContext(),
             PastilleDatabase::class.java,
-        ).build()
+        ).allowMainThreadQueries().build()
         repository = SnippetRepository.forDatabase(db)
     }
 

@@ -90,7 +90,8 @@ fun StateSwitch(checked: Boolean, enabled: Boolean = true) {
 
 /**
  * A choice among a short list, as a settings row: segments under its name when [SegmentFit] says
- * every label fits at this width and font size, else a [ChoiceRow] and its sheet.
+ * every label fits at this width and font size, else a [ChoiceRow] and its sheet. Options with an
+ * icon draw it over their label, chosen or not, and four of them go two by two before the sheet.
  */
 @Composable
 fun <T> OptionsRow(
@@ -104,7 +105,13 @@ fun <T> OptionsRow(
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val style = MaterialTheme.typography.labelMedium
-        val fit = measureLabels(options.map { it.label }, maxWidth - ROW_PADDING * 2, style, glyph = glyphWidth(options))
+        val pictured = options.isNotEmpty() && options.all { it.icon != null }
+        val labels = options.map { it.label }
+        val inRow = measureLabels(labels, maxWidth - ROW_PADDING * 2, style, glyph = glyphWidth(options))
+        val inSquare = measureLabels(labels, maxWidth - ROW_PADDING * 2, style, glyph = glyphWidth(options), columns = 2)
+        // A wrapped label under a picture reads worse than a square, so pictures ask for one line in the row.
+        val square = pictured && options.size == 4 && SegmentFit.lines(inRow.labels) != 1
+        val fit = if (square) inSquare else inRow
         val lines = SegmentFit.lines(fit.labels)
         if (lines == null) {
             ChoiceRow(title, options, selected, onSelect, icon = icon, reason = reason)
@@ -127,7 +134,13 @@ fun <T> OptionsRow(
                     RowLine(reason, notice = null, detail = null)
                 }
             }
-            SegmentedTrack(title, options, selected, onSelect, reason, style, fit.inline, lines, Modifier.padding(top = 10.dp))
+            SegmentedTrack(
+                title, options, selected, onSelect, reason, style,
+                layout = if (pictured) SegmentLayout.Pictured else if (fit.inline) SegmentLayout.Inline else SegmentLayout.Stacked,
+                lines = lines,
+                modifier = Modifier.padding(top = 10.dp),
+                columns = if (square) 2 else options.size,
+            )
         }
     }
 }

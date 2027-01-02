@@ -17,9 +17,9 @@ Repo: https://github.com/kud/pastille.git
 Binaries: https://github.com/kud/pastille/releases/download/v%v/pastille-%v-fdroid.apk
 
 Builds:
-  - versionName: 0.1.5
-    versionCode: 16
-    commit: 36e735fa2f6bf1982c2366dd0f6729b651362e55
+  - versionName: 0.1.6
+    versionCode: 17
+    commit: v0.1.6
     subdir: app
     gradle:
       - fdroid
@@ -28,5 +28,5 @@ AllowedAPKSigningKeys: be06fc6babfcc1d6af5b076f6f7d9038ed13c71004b6f7b40be8d9827
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
-CurrentVersion: 0.1.5
-CurrentVersionCode: 16
+CurrentVersion: 0.1.6
+CurrentVersionCode: 17

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import app.beansontoast.design.DialogAction
@@ -196,8 +197,13 @@ fun ImportConfirmDialog(
     ) { Text(importQuestion(counts)) }
 }
 
-/** The brand mark heading Pastille's own questions, drawn in its colours like the list's wordmark. */
+/** The brand mark heading Pastille's own questions, drawn in the theme's ink like the list's wordmark. */
 @Composable
 private fun PastilleDialogMark() {
-    Image(painter = painterResource(R.drawable.ic_pastille_mark), contentDescription = null, modifier = Modifier.size(32.dp))
+    Image(
+        painter = painterResource(R.drawable.ic_pastille_mark),
+        contentDescription = null,
+        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
+        modifier = Modifier.size(32.dp),
+    )
 }

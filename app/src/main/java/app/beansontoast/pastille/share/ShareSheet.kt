@@ -55,7 +55,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOff
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
@@ -250,7 +249,7 @@ private fun HeaderRow(state: ShareUiState, onUndo: () -> Unit) {
         Icon(
             painter = painterResource(R.drawable.ic_pastille_mark),
             contentDescription = null,
-            tint = Color.Unspecified,
+            tint = colorScheme.onSurface,
             modifier = Modifier.size(24.dp),
         )
         Spacer(modifier = Modifier.width(12.dp))

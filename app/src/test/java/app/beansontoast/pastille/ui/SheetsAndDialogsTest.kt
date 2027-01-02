@@ -1,6 +1,5 @@
 package app.beansontoast.pastille.ui
 
-import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
@@ -12,18 +11,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.room.Room
-import androidx.test.core.app.ApplicationProvider
-import app.beansontoast.pastille.data.PastilleDatabase
-import app.beansontoast.pastille.data.SnippetRepository
 import app.beansontoast.pastille.model.CategoryRecord
 import app.beansontoast.pastille.model.SnippetRecord
 import app.beansontoast.pastille.ui.theme.PastilleTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,16 +27,9 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h860dp-xhdpi")
 class SheetsAndDialogsTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
-    private lateinit var db: PastilleDatabase
-    private lateinit var repository: SnippetRepository
-
-    @Before fun open() {
-        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Application>(), PastilleDatabase::class.java).allowMainThreadQueries().build()
-        repository = SnippetRepository.forDatabase(db)
-    }
-
-    @After fun close() = db.close()
+    @get:Rule(order = 0) val database = ScreenDatabase()
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<ComponentActivity>()
+    private val repository get() = database.repository
 
     private fun waitFor(text: String) = compose.waitUntil(5_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     private fun button(text: String) = compose.onNode(hasText(text) and hasClickAction())

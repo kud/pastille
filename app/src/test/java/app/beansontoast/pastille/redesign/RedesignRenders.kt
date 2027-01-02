@@ -70,7 +70,13 @@ import app.beansontoast.pastille.images.ImageStore
 import app.beansontoast.pastille.model.SnippetRecord
 import app.beansontoast.pastille.settings.BackupProblem
 import app.beansontoast.pastille.settings.PastilleSettings
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import app.beansontoast.design.ChoiceSheet
+import app.beansontoast.design.MessageHost
+import app.beansontoast.design.MessageKind
+import app.beansontoast.design.showMessage
 import app.beansontoast.pastille.settings.ReturnChoice
 import app.beansontoast.pastille.ui.KeyboardChoices
 import app.beansontoast.pastille.ui.SettingsScreen
@@ -149,6 +155,10 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
         "settings-keyboards" -> settingsKeyboards()
         "list" -> list()
         "list-wide" -> list()
+        "message" -> message()
+        "messages" -> messages("messages") { MessageHost(it, problemLabel = "Problem") }
+        "messages-huge" -> messages("messages-huge") { MessageHost(it, problemLabel = "Problem") }
+        "messages-plain" -> messages("messages-plain") { SnackbarHost(it) }
         "list-menu" -> listMenu()
         "reorder" -> reorder()
         "editor" -> editor()
@@ -217,6 +227,36 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
             compose.onAllNodesWithText("Replies")[0].performTouchInput { swipeLeft() }
             settle(); capture("list-wide-end")
         }
+    }
+    /** "Moved to bin · Undo", as a deletion from the editor leaves it on the list. */
+    private fun message() {
+        val ids = seed(); PastilleSettings.forContext(app).appStickersMode = false
+        val gone = runBlocking { repository.get(ids.getValue("Thanks!"))!!.also { repository.delete(it.id) } }
+        compose.setContent { PastilleTheme(darkTheme = dark) { SnippetListScreen(repository = repository, onCreate = {}, onEdit = {}, onOpenSettings = {}, deletedSnippet = gone) } }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Moved to bin").fetchSemanticsNodes().isNotEmpty() }
+        compose.mainClock.autoAdvance = false; compose.mainClock.advanceTimeBy(400); capture("message")
+    }
+    /** One of each kind, stacked: [host] draws them, ours or Material's own for comparison. */
+    private fun messages(name: String, host: @androidx.compose.runtime.Composable (SnackbarHostState) -> Unit) {
+        val all = listOf(
+            Triple("Moved to bin", MessageKind.DONE, "Undo"),
+            Triple("Added 20 of 34 stickers · 2 moved from snippets", MessageKind.DONE, "Undo"),
+            Triple("Version 0.1.7 is out", MessageKind.INFO, "Install"),
+            Triple("Couldn't save the backup. Try another place.", MessageKind.PROBLEM, null),
+            Triple("Adding 6 stickers…", MessageKind.WORKING, null),
+        )
+        compose.setContent {
+            PastilleTheme(darkTheme = dark) {
+                Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+                    all.forEach { (text, kind, action) ->
+                        val state = androidx.compose.runtime.remember { SnackbarHostState() }
+                        androidx.compose.runtime.LaunchedEffect(Unit) { state.showMessage(text, kind, action, SnackbarDuration.Indefinite) }
+                        host(state)
+                    }
+                }
+            }
+        }
+        compose.waitForIdle(); compose.mainClock.autoAdvance = false; compose.mainClock.advanceTimeBy(700); capture(name)
     }
     private fun listMenu() {
         seed(); PastilleSettings.forContext(app).appStickersMode = false
@@ -559,6 +599,14 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
 // Robolectric's native canvas aborts the process when several renders share one.
 class ListDark : RedesignRenders(true, "list")
 class ListLight : RedesignRenders(false, "list")
+class MessageDark : RedesignRenders(true, "message")
+class MessageLight : RedesignRenders(false, "message")
+class MessagesDark : RedesignRenders(true, "messages")
+class MessagesLight : RedesignRenders(false, "messages")
+class MessagesPlainDark : RedesignRenders(true, "messages-plain")
+class MessagesPlainLight : RedesignRenders(false, "messages-plain")
+@Config(fontScale = 2f) class MessagesHugeDark : RedesignRenders(true, "messages-huge")
+@Config(fontScale = 2f) class MessagesHugeLight : RedesignRenders(false, "messages-huge")
 class ListMenuLight : RedesignRenders(false, "list-menu")
 class ListMenuDark : RedesignRenders(true, "list-menu")
 class ReorderDark : RedesignRenders(true, "reorder")

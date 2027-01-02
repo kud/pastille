@@ -1368,3 +1368,15 @@ Erwann asked for tutti's settings components in Pastille: the cards, the switche
 - **Contrast** (`ControlContrastTest`, both palettes): words at least 4.5:1 on every surface they sit on, marks at least 3:1.
 - Stored keys and values are unchanged (`SettingsValuesTest` presses every control on the real screen).
 - Renders: `PASTILLE_RENDERS=<dir> ./gradlew :app:testFdroidDebugUnitTest --tests 'app.beansontoast.pastille.redesign.Settings*' --tests 'app.beansontoast.pastille.redesign.ShareImage*' --tests 'app.beansontoast.pastille.redesign.List*'`.
+
+## 27. Messages (2027-01-02) — overrides the snackbar and toast lines of §6, §12, §14 and §15
+
+Erwann: « lance la suite, les messages, menus et panneaux ». One message look, after tutti: a tonal card in Pastille's own colours instead of Material's inverse bar, which flashed light over a dark screen (`MessageHost` and `showMessage` in `:design`).
+
+- **The kind is a glyph and words, never colour alone:** a check circle for done, an i for news, the warning triangle for a problem (TalkBack hears "Problem" before the sentence), a spinner for work under way.
+- **The action** (Undo, Clear now, Install) stays at the end of the words while they keep to two lines there, else it goes under them, so a large font never squeezes the sentence.
+- **Behaviour is unchanged:** messages queue, last as long as before (longer with TalkBack), and every Undo does what it did. They sit in the Scaffold's slot, above the floating button, the keyboard and the navigation bar.
+- **Settings and the editor** now say theirs on the screen instead of in a system toast.
+- **Still a toast, on purpose:** the tile's picker ("Copied") and the import dialog close as they speak, so no Pastille screen is left; the update sheet would cover the screen's own host.
+- **Android 13 and later** confirm a copy themselves, so "Copied" and "Version copied" are said only below 13. "Copied · clears in 30s" always shows: Android's notice has neither the time nor Clear now.
+- Renders: `PASTILLE_RENDERS=<dir> ./gradlew :app:testFdroidDebugUnitTest --tests 'app.beansontoast.pastille.redesign.Message*'`.

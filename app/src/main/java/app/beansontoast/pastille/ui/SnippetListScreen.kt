@@ -2,7 +2,9 @@ package app.beansontoast.pastille.ui
 
 import androidx.compose.foundation.layout.offset
 import app.beansontoast.design.Choice
+import app.beansontoast.design.MessageKind
 import app.beansontoast.design.SegmentedControl
+import app.beansontoast.design.showMessage
 import app.beansontoast.pastille.settings.KeyboardMode
 import app.beansontoast.pastille.ime.modeIcon
 import androidx.compose.material.icons.rounded.Keyboard
@@ -15,7 +17,6 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings as AndroidSettings
 import android.view.inputmethod.InputMethodManager
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -116,7 +117,6 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
@@ -258,7 +258,7 @@ fun SnippetListScreen(
     fun copySnippet(snippet: SnippetRecord) {
         val content = app.beansontoast.pastille.clipboard.clipContentFor(context, snippet)
         if (content == null) {
-            scope.launch { snackbarHostState.showSnackbar("That image is gone") }
+            scope.launch { snackbarHostState.showMessage(IMAGE_GONE, MessageKind.PROBLEM) }
             return
         }
         val copied = app.beansontoast.pastille.clipboard.copySnippet(context, content) ?: return
@@ -266,8 +266,8 @@ fun SnippetListScreen(
         val clearAfter = copied.clearAfterSeconds
         if (clearAfter != null) {
             scope.launch {
-                val result = snackbarHostState.showSnackbar(
-                    message = "Copied · clears in ${app.beansontoast.pastille.settings.shortDuration(clearAfter)}",
+                val result = snackbarHostState.showMessage(
+                    text = "Copied · clears in ${app.beansontoast.pastille.settings.shortDuration(clearAfter)}",
                     actionLabel = "Clear now",
                     duration = SnackbarDuration.Short,
                 )
@@ -276,7 +276,7 @@ fun SnippetListScreen(
                 }
             }
         } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            scope.launch { snackbarHostState.showSnackbar("Copied") }
+            scope.launch { snackbarHostState.showMessage("Copied") }
         }
     }
 
@@ -298,8 +298,8 @@ fun SnippetListScreen(
         val target = snippet?.categoryId
         if (snippet == null || target == previous) return
         scope.launch {
-            val result = snackbarHostState.showSnackbar(
-                message = movedMessage(target?.let { id -> categories.firstOrNull { it.id == id }?.name }),
+            val result = snackbarHostState.showMessage(
+                text = movedMessage(target?.let { id -> categories.firstOrNull { it.id == id }?.name }),
                 actionLabel = "Undo",
                 duration = SnackbarDuration.Short,
             )
@@ -310,8 +310,8 @@ fun SnippetListScreen(
     }
 
     suspend fun showDeletedSnackbar(snippet: SnippetRecord) {
-        val result = snackbarHostState.showSnackbar(
-            message = "Moved to bin",
+        val result = snackbarHostState.showMessage(
+            text = "Moved to bin",
             actionLabel = "Undo",
             duration = SnackbarDuration.Short,
         )
@@ -332,8 +332,8 @@ fun SnippetListScreen(
         scope.launch {
             val before = repository.get(snippet.id) ?: return@launch
             if (!repository.setSticker(snippet.id, on)) return@launch
-            val result = snackbarHostState.showSnackbar(
-                message = if (on) "Moved to stickers" else "Moved to snippets",
+            val result = snackbarHostState.showMessage(
+                text = if (on) "Moved to stickers" else "Moved to snippets",
                 actionLabel = "Undo",
                 duration = SnackbarDuration.Short,
             )
@@ -345,7 +345,7 @@ fun SnippetListScreen(
         if (uris.isEmpty()) return
         scope.launch {
             val adding = launch {
-                snackbarHostState.showSnackbar(addingStickersMessage(uris.size), duration = SnackbarDuration.Indefinite)
+                snackbarHostState.showMessage(addingStickersMessage(uris.size), MessageKind.WORKING, duration = SnackbarDuration.Indefinite)
             }
             val fallbackDate = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
                 .withLocale(Locale.getDefault())
@@ -360,8 +360,9 @@ fun SnippetListScreen(
                 titleFor = { index -> imageTitle(null, names.getOrNull(index), fallbackDate) },
             )
             adding.cancel()
-            val result = snackbarHostState.showSnackbar(
-                message = stickerImportMessage(imported),
+            val result = snackbarHostState.showMessage(
+                text = stickerImportMessage(imported),
+                kind = stickerImportKind(imported),
                 actionLabel = if (imported.savedCount > 0) "Undo" else null,
                 duration = SnackbarDuration.Short,
             )
@@ -531,7 +532,7 @@ fun SnippetListScreen(
         )
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    SaysOn(snackbarHostState) { Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             contentWindowInsets = WindowInsets.safeDrawing,
@@ -662,7 +663,7 @@ fun SnippetListScreen(
                     )
                 }
             },
-            snackbarHost = { SnackbarHost(snackbarHostState) },
+            snackbarHost = { PastilleMessages(snackbarHostState) },
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -830,7 +831,7 @@ fun SnippetListScreen(
                 }
             }
         }
-    }
+    } }
 }
 
 @Composable
@@ -976,6 +977,7 @@ internal fun SnippetRow(
 ) {
     val context = LocalContext.current
     val rowScope = rememberCoroutineScope()
+    val say = rememberSay()
     var menuOpen by remember { mutableStateOf(false) }
     var moveMenuOpen by remember { mutableStateOf(false) }
     var qrOpen by remember { mutableStateOf(false) }
@@ -1104,7 +1106,7 @@ internal fun SnippetRow(
                     },
                     onClick = {
                         menuOpen = false
-                        if (!shareSnippet(context, snippet)) toast(context, "That image is gone")
+                        if (!shareSnippet(context, snippet)) say(IMAGE_GONE, MessageKind.PROBLEM)
                     },
                 )
                 // Text only: a camera reads it and shares it into Pastille. Too long for the
@@ -1145,7 +1147,7 @@ internal fun SnippetRow(
                         rowScope.launch {
                             runCatching { BackupFiles.buildToSend(context, snippet) }
                                 .onSuccess { sendToPhone(context, it) }
-                                .onFailure { toast(context, SEND_FAILED) }
+                                .onFailure { say(SEND_FAILED, MessageKind.PROBLEM) }
                         }
                     },
                 )
@@ -1476,10 +1478,6 @@ fun CategoryNameDialog(
 private fun isPastilleEnabled(context: Context): Boolean {
     val manager = context.getSystemService(InputMethodManager::class.java) ?: return false
     return manager.enabledInputMethodList.any { it.packageName == context.packageName }
-}
-
-private fun toast(context: Context, message: String) {
-    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
 }
 
 private const val ALL_TAB = -1L

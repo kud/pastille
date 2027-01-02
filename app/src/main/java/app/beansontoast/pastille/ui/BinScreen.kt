@@ -40,7 +40,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
@@ -66,6 +65,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.beansontoast.design.showMessage
 import app.beansontoast.pastille.data.SnippetRepository
 import app.beansontoast.pastille.model.CategoryRecord
 import app.beansontoast.pastille.model.SnippetRecord
@@ -93,8 +93,8 @@ fun BinScreen(repository: SnippetRepository, onBack: () -> Unit) {
     fun restore(snippet: SnippetRecord) {
         scope.launch {
             repository.restoreFromBin(snippet.id)
-            val result = snackbarHostState.showSnackbar(
-                message = "Restored",
+            val result = snackbarHostState.showMessage(
+                text = "Restored",
                 actionLabel = "Undo",
                 duration = SnackbarDuration.Short,
             )
@@ -133,7 +133,7 @@ fun BinScreen(repository: SnippetRepository, onBack: () -> Unit) {
                 },
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { PastilleMessages(snackbarHostState) },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),

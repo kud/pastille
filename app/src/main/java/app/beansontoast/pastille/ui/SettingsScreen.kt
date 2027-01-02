@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings as AndroidSettings
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -81,6 +80,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -92,6 +92,7 @@ import app.beansontoast.design.ChoiceRow
 import app.beansontoast.design.ChoiceSheet
 import app.beansontoast.design.ChoiceStep
 import app.beansontoast.design.LocalRowSurface
+import app.beansontoast.design.MessageKind
 import app.beansontoast.design.OpensChevron
 import app.beansontoast.design.OptionsRow
 import app.beansontoast.design.SettingsGroup
@@ -137,8 +138,10 @@ fun SettingsScreen(onBack: () -> Unit) {
     var page by rememberSaveable { mutableStateOf(SettingsPage.Main) }
     val reduceMotion = LocalReduceMotion.current
     BackHandler(enabled = page != SettingsPage.Main) { page = SettingsPage.Main }
+    val messages = remember { SnackbarHostState() }
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
+        snackbarHost = { PastilleMessages(messages) },
         topBar = {
             TopAppBar(
                 title = { Text(page.title) },
@@ -171,7 +174,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                     .verticalScroll(rememberScrollState())
                     .padding(bottom = padding.calculateBottomPadding() + 24.dp),
             ) {
-                when (shown) {
+                SaysOn(messages) { when (shown) {
                     SettingsPage.Style -> StylePage(settings)
                     SettingsPage.Height -> HeightPage(settings)
                     SettingsPage.Main -> {
@@ -182,7 +185,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                         BackupGroup(settings)
                         AboutGroup()
                     }
-                }
+                } }
             }
         }
     }
@@ -558,7 +561,9 @@ private fun BackupGroup(settings: PastilleSettings) {
     var busy by remember { mutableStateOf(false) }
     var restoring by remember { mutableStateOf<Pair<File, BackupArchive.Counts>?>(null) }
 
-    fun say(message: String) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    val tell = rememberSay()
+    fun say(message: String) = tell(message, MessageKind.DONE)
+    fun fail(message: String) = tell(message, MessageKind.PROBLEM)
 
     val folderUri = remember(version) { settings.syncFolderUri }
     val folderName = remember(version) { settings.syncFolderName }
@@ -575,7 +580,7 @@ private fun BackupGroup(settings: PastilleSettings) {
                 val outcome = autoBackup.chooseFolder(tree)
                 busy = false
                 when (outcome) {
-                    null -> say(FOLDER_UNREADABLE)
+                    null -> fail(FOLDER_UNREADABLE)
                     AutoBackup.Outcome.Written, AutoBackup.Outcome.Unchanged -> say("Synced")
                     else -> Unit
                 }
@@ -617,15 +622,15 @@ private fun BackupGroup(settings: PastilleSettings) {
                 val (file, written) = BackupFiles.build(context)
                 try { BackupFiles.writeTo(context, picked, file) } finally { file.delete() }
                 exportMessage(written)
-            }.onSuccess { say(it) }.onFailure { say(EXPORT_FAILED) }
+            }.onSuccess { say(it) }.onFailure { fail(EXPORT_FAILED) }
         }
     }
     val importOnce = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { picked ->
         if (picked != null) scope.launch {
             val file = runCatching { BackupFiles.copyIn(context, picked) }.getOrNull()
-            if (file == null) say(IMPORT_UNREADABLE)
+            if (file == null) fail(IMPORT_UNREADABLE)
             else runCatching { BackupFiles.importFile(context, file) }
-                .onSuccess { say(importMessage(it)) }.onFailure { say(IMPORT_NOT_A_BACKUP) }
+                .onSuccess { say(importMessage(it)) }.onFailure { fail(IMPORT_NOT_A_BACKUP) }
         }
     }
     SettingsGroup(title = "Backup") {
@@ -680,10 +685,10 @@ private fun BackupGroup(settings: PastilleSettings) {
                         val file = runCatching { BackupFiles.copyIn(context, Uri.parse(uri)) }.getOrNull()
                         val counts = file?.let { runCatching { BackupFiles.peek(it) }.getOrNull() }
                         when {
-                            file == null -> say(IMPORT_UNREADABLE)
+                            file == null -> fail(IMPORT_UNREADABLE)
                             counts == null -> {
                                 file.delete()
-                                say(IMPORT_NOT_A_BACKUP)
+                                fail(IMPORT_NOT_A_BACKUP)
                             }
                             else -> restoring = file to counts
                         }
@@ -722,7 +727,7 @@ private fun BackupGroup(settings: PastilleSettings) {
                 scope.launch {
                     runCatching { BackupFiles.buildForSharing(context).first }
                         .onSuccess { app.beansontoast.pastille.share.shareBackup(context, it) }
-                        .onFailure { say(SHARE_FAILED) }
+                        .onFailure { fail(SHARE_FAILED) }
                 }
             },
         )

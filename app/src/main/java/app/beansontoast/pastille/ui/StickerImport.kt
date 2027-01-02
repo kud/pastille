@@ -1,5 +1,6 @@
 package app.beansontoast.pastille.ui
 
+import app.beansontoast.design.MessageKind
 import app.beansontoast.pastille.data.ImportResult
 import app.beansontoast.pastille.data.SnippetRepository
 
@@ -27,4 +28,11 @@ fun stickerImportMessage(result: ImportResult): String {
         if (result.failed.isNotEmpty()) add("Couldn't add ${count(result.failed.size, "image")}")
     }
     return parts.joinToString(" · ").ifEmpty { "No stickers added" }
+}
+
+/** Something that couldn't be added is a problem even beside ones that were; nothing new is only news. */
+fun stickerImportKind(result: ImportResult): MessageKind = when {
+    result.failed.isNotEmpty() -> MessageKind.PROBLEM
+    result.savedCount > 0 -> MessageKind.DONE
+    else -> MessageKind.INFO
 }

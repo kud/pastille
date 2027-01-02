@@ -17,8 +17,10 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
+import app.beansontoast.design.MessageKind
 import app.beansontoast.design.SettingsRow
 import app.beansontoast.design.SwitchRow
+import app.beansontoast.design.showMessage
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
@@ -49,7 +51,6 @@ import kotlinx.coroutines.launch
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -74,8 +75,9 @@ internal fun UpdatesOnOpen(snackbar: SnackbarHostState, canAnnounce: () -> Boole
             delay(ANNOUNCE_DELAY_MS)
             val update = updater.checkIfDue() ?: return@launch
             if (!currentCanAnnounce() || snackbar.currentSnackbarData != null) return@launch
-            val result = snackbar.showSnackbar(
+            val result = snackbar.showMessage(
                 announcement(update.version.toString()),
+                MessageKind.INFO,
                 actionLabel = "Install",
                 duration = SnackbarDuration.Long,
             )
@@ -116,6 +118,7 @@ private val SlotWidth = 112.dp
 internal fun UpdateAboutRow() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val say = rememberSay()
     val updater = remember { Updater.forContext(context) }
     val state by updater.state.collectAsStateWithLifecycle()
     val channel by updater.channel.collectAsStateWithLifecycle()
@@ -183,7 +186,7 @@ internal fun UpdateAboutRow() {
         slot = slot,
         onAction = onAction,
         onLater = available?.takeIf { cue == UpdateCue.NOTICE }?.let { { updater.setAside(it.update.version) } },
-        onReleases = failed?.takeIf { it.problem.offersReleasesPage }?.let { { openReleasesPage(context) } },
+        onReleases = failed?.takeIf { it.problem.offersReleasesPage }?.let { { openReleasesPage(context, say) } },
     )
     val testBuilds = channel == Channel.DEV
     SwitchRow(
@@ -290,11 +293,11 @@ internal fun ReleasesButton(onClick: () -> Unit) {
     }
 }
 
-/** The releases page in the browser; the app itself fetches nothing more. */
-internal fun openReleasesPage(context: Context) {
+/** The releases page in the browser; the app itself fetches nothing more. [say] a toast from a sheet, which would cover the screen's messages. */
+internal fun openReleasesPage(context: Context, say: Say = { text, _ -> toast(context, text) }) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PastilleSource.releasesPage)))
     } catch (_: ActivityNotFoundException) {
-        Toast.makeText(context, "No app here can open links", Toast.LENGTH_SHORT).show()
+        say(NO_BROWSER, MessageKind.PROBLEM)
     }
 }

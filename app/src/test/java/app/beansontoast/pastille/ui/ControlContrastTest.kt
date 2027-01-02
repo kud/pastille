@@ -41,12 +41,14 @@ class ControlContrastTest {
             val words = pills.map { c.onSurface to it } +
                 tracks.map { c.onSurfaceVariant to it } +
                 listOf(c.surfaceContainer, c.surfaceContainerHigh).flatMap { listOf(c.onSurface to it, c.onSurfaceVariant to it) } +
+                // A message: its words, its action and its glyphs.
+                listOf(c.onSurface, c.onSurfaceVariant, c.primary).map { it to c.surfaceContainerHighest } +
                 // A disabled row's title, faded to 0.6 on its card.
                 (c.onSurface.copy(alpha = 0.6f).compositeOver(c.surfaceContainer) to c.surfaceContainer)
             // A height's picture and label, chosen or not, are in full ink on the track.
             val pictures = (pills + tracks).map { c.onSurface to it }
             pictures.forEach { (ink, ground) -> assertTrue("$theme picture", contrast(ink, ground) >= 4.5f) }
-            val marks = (pills + c.surfaceContainerHigh + c.surfaceContainer).map { c.primary to it }
+            val marks = listOf(c.error to c.surfaceContainerHighest) + (pills + c.surfaceContainerHigh + c.surfaceContainer).map { c.primary to it }
             words.forEach { (ink, ground) -> assertTrue("$theme words ${contrast(ink, ground)}", contrast(ink, ground) >= 4.5f) }
             marks.forEach { (ink, ground) -> assertTrue("$theme mark ${contrast(ink, ground)}", contrast(ink, ground) >= 3f) }
             println("$theme: words ≥ ${words.minOf { contrast(it.first, it.second) }}, marks ≥ ${marks.minOf { contrast(it.first, it.second) }}")

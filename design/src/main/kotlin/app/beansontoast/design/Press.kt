@@ -1,6 +1,5 @@
 package app.beansontoast.design
 
-import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.interaction.InteractionSource
@@ -11,7 +10,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -57,14 +55,4 @@ internal fun rememberPress(interaction: InteractionSource): PressState {
 internal fun Modifier.pressScale(press: PressState): Modifier = graphicsLayer {
     scaleX = press.scale
     scaleY = press.scale
-}
-
-/**
- * The one haptic of these controls: a switch or a choice changed. Through the View, so Android's
- * touch-vibration switch and intensity apply.
- */
-@Composable
-internal fun rememberSelectHaptic(): () -> Unit {
-    val view = LocalView.current
-    return remember(view) { { view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY) } }
 }

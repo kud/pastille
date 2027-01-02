@@ -1,5 +1,6 @@
 package app.beansontoast.pastille.ui
 
+import androidx.compose.material.icons.rounded.Folder
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -12,7 +13,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -43,7 +43,6 @@ import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Sync
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -68,7 +67,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -80,6 +78,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.automirrored.rounded.NoteAdd
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
@@ -745,7 +744,7 @@ private fun BackupGroup(settings: PastilleSettings) {
         modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 12.dp),
     )
     if (placeChoice) {
-        SyncPlaceDialog(
+        SyncPlaceSheet(
             onExisting = {
                 placeChoice = false
                 existing.launch(zipTypes)
@@ -784,31 +783,12 @@ private fun BackupGroup(settings: PastilleSettings) {
  * file comes before creating one, so a second file where one exists takes a deliberate tap.
  */
 @Composable
-private fun SyncPlaceDialog(onExisting: () -> Unit, onCreate: () -> Unit, onFolder: () -> Unit, onCancel: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onCancel,
-        title = { Text(SYNC_PLACE_TITLE) },
-        text = {
-            Column {
-                SyncPlaceOption(SYNC_FOLDER_TITLE, SYNC_FOLDER_SUBTITLE, onFolder)
-                SyncPlaceOption(SYNC_EXISTING_TITLE, SYNC_EXISTING_SUBTITLE, onExisting)
-                SyncPlaceOption(SYNC_CREATE_TITLE, SYNC_CREATE_SUBTITLE, onCreate)
-            }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
-    )
-}
-
-@Composable
-private fun SyncPlaceOption(title: String, subtitle: String, onClick: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 12.dp),
-    ) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun SyncPlaceSheet(onExisting: () -> Unit, onCreate: () -> Unit, onFolder: () -> Unit, onCancel: () -> Unit) {
+    ChoiceSheet(title = SYNC_PLACE_TITLE, onDismiss = onCancel) {
+        SettingsRow(SYNC_FOLDER_TITLE, detail = SYNC_FOLDER_SUBTITLE, icon = rememberVectorPainter(Icons.Rounded.Folder), onClick = onFolder)
+        ChoiceDivider()
+        SettingsRow(SYNC_EXISTING_TITLE, detail = SYNC_EXISTING_SUBTITLE, icon = rememberVectorPainter(Icons.Rounded.FileOpen), onClick = onExisting)
+        ChoiceDivider()
+        SettingsRow(SYNC_CREATE_TITLE, detail = SYNC_CREATE_SUBTITLE, icon = rememberVectorPainter(Icons.AutoMirrored.Rounded.NoteAdd), onClick = onCreate)
     }
 }

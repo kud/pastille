@@ -39,10 +39,10 @@ class MessagesTest {
     private val state = SnackbarHostState()
     private var result: SnackbarResult? = null
 
-    private fun show(text: String, kind: MessageKind, action: String? = null, font: Float = 1f) {
+    private fun show(text: String, kind: MessageKind, action: String? = null, font: Float = 1f, still: Boolean = false) {
         compose.setContent {
             val density = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(density.density, font)) {
+            CompositionLocalProvider(LocalDensity provides Density(density.density, font), LocalReducedMotion provides still) {
                 MaterialTheme { MessageHost(state, problemLabel = "Problem") }
             }
         }
@@ -63,6 +63,12 @@ class MessagesTest {
     @Test fun `done, news and work under way carry no word of their own`() {
         show("Synced", MessageKind.DONE)
         compose.onNodeWithContentDescription("Problem", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test fun `with animations off, work under way shows a still glyph, not a stopped spinner`() {
+        show("Adding 6 stickers…", MessageKind.WORKING, still = true)
+        compose.onNodeWithText("Adding 6 stickers…", useUnmergedTree = true).assertExists()
+        assertEquals(0, compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo), useUnmergedTree = true).fetchSemanticsNodes().size)
     }
 
     @Test fun `the action sits beside short words and answers the caller`() {

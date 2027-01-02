@@ -17,18 +17,13 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
-import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import app.beansontoast.pastille.data.PastilleDatabase
-import app.beansontoast.pastille.data.SnippetRepository
 import app.beansontoast.pastille.model.SnippetRecord
 import app.beansontoast.pastille.settings.PastilleSettings
 import app.beansontoast.pastille.ui.theme.PastilleTheme
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,25 +43,13 @@ class SnippetListHeaderTest {
     /** The cards' designed inset at mdpi: 4dp of list padding and a 3dp gap above the first card. */
     private val LIST_TOP_GAP = 7f
 
-    @get:Rule
+    @get:Rule(order = 0)
+    val database = ScreenDatabase()
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private lateinit var db: PastilleDatabase
-    private lateinit var repository: SnippetRepository
-
-    @Before
-    fun setUp() {
-        db = Room.inMemoryDatabaseBuilder(
-            ApplicationProvider.getApplicationContext(),
-            PastilleDatabase::class.java,
-        ).build()
-        repository = SnippetRepository.forDatabase(db)
-    }
-
-    @After
-    fun tearDown() {
-        db.close()
-    }
+    private val repository get() = database.repository
 
     /** The keyboard enabled and photos allowed, as on a set-up phone: the onboarding card has nothing to show. */
     private fun markSetUp() {

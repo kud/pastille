@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,16 +28,15 @@ import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.EmojiEmotions
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -59,7 +59,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
+import app.beansontoast.pastille.ui.rememberHaptics
 import app.beansontoast.design.Choice
+import app.beansontoast.design.PanelSheet
 import app.beansontoast.design.SegmentedControl
 import app.beansontoast.pastille.R
 import app.beansontoast.pastille.ui.FolderChip
@@ -92,16 +94,12 @@ fun ShareSheet(
             onDismiss()
         }
     }
-    ModalBottomSheet(
-        onDismissRequest = { if (state.saving) onRequestFinish() else onDismiss() },
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-    ) {
+    val feel = rememberHaptics()
+    PanelSheet(onDismiss = { if (state.saving) onRequestFinish() else onDismiss() }, state = sheetState) {
         Column(
             modifier = Modifier
-                .padding(horizontal = 24.dp)
-                .padding(top = 8.dp, bottom = 16.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
                 .windowInsetsPadding(WindowInsets.navigationBars),
         ) {
             HeaderRow(state = state, onUndo = onUndo)
@@ -167,7 +165,7 @@ fun ShareSheet(
                                     label = "No folder",
                                     icon = Icons.Rounded.FolderOff,
                                     selected = state.selectedCategoryId == null,
-                                    onClick = { onSelectCategory(null) },
+                                    onClick = { feel.select(); onSelectCategory(null) },
                                     role = Role.RadioButton,
                                 )
                             }
@@ -176,7 +174,7 @@ fun ShareSheet(
                                     label = category.name,
                                     icon = Icons.Rounded.Folder,
                                     selected = state.selectedCategoryId == category.id,
-                                    onClick = { onSelectCategory(category.id) },
+                                    onClick = { feel.select(); onSelectCategory(category.id) },
                                     role = Role.RadioButton,
                                 )
                             }
@@ -258,11 +256,11 @@ private fun HeaderRow(state: ShareUiState, onUndo: () -> Unit) {
         Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = header,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.headlineSmall,
             color = headerColor,
             modifier = Modifier
                 .weight(1f)
-                .semantics { liveRegion = LiveRegionMode.Polite },
+                .semantics { heading(); liveRegion = LiveRegionMode.Polite },
         )
         if (state.canUndo) {
             TextButton(onClick = onUndo, enabled = !state.saving) {

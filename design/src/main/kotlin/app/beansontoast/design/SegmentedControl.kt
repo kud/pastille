@@ -135,7 +135,7 @@ internal fun <T> SegmentedTrack(
     columns: Int = options.size,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val select = rememberSelectHaptic()
+    val haptics = rememberHaptics()
     val fill = if (LocalRowSurface.current != Color.Transparent) scheme.surfaceContainerLow else scheme.surfaceContainerHigh
     Column(
         modifier = modifier
@@ -155,7 +155,7 @@ internal fun <T> SegmentedTrack(
                     val chosen = option.value == selected
                     Segment(option, chosen, enabled = reason == null, style, layout, lines) {
                         if (!chosen) {
-                            select()
+                            haptics.select()
                             onSelect(option.value)
                         }
                     }

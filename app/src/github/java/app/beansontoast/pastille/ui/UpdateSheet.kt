@@ -13,12 +13,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -42,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.beansontoast.design.PanelSheet
 import app.beansontoast.pastille.update.UpdateState
 import app.beansontoast.pastille.update.Updater
 import kotlinx.coroutines.launch
@@ -78,12 +77,7 @@ internal fun UpdateNowSheet(onDismiss: () -> Unit) {
     val close: () -> Unit = {
         scope.launch { runCatching { sheetState.hide() } }.invokeOnCompletion { onDismiss() }
     }
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-    ) {
+    PanelSheet(onDismiss, sheetState) {
         UpdateSheetContent(
             installed = updater.current.toString(),
             state = state,
@@ -129,13 +123,12 @@ internal fun UpdateSheetContent(
     Column(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp)
-            .padding(top = 8.dp, bottom = 16.dp)
+            .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
             .windowInsetsPadding(WindowInsets.navigationBars),
     ) {
         Text(
             "Update Pastille",
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.semantics { heading() },
         )

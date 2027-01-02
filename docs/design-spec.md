@@ -1373,7 +1373,7 @@ Erwann asked for tutti's settings components in Pastille: the cards, the switche
 
 Erwann: « lance la suite, les messages, menus et panneaux ». One message look, after tutti: a tonal card in Pastille's own colours instead of Material's inverse bar, which flashed light over a dark screen (`MessageHost` and `showMessage` in `:design`).
 
-- **The kind is a glyph and words, never colour alone:** a check circle for done, an i for news, the warning triangle for a problem (TalkBack hears "Problem" before the sentence), a spinner for work under way.
+- **The kind is a glyph and words, never colour alone:** a check circle for done, an i for news, the warning triangle for a problem (TalkBack hears "Problem" before the sentence), a spinner for work under way, an hourglass when Android's animations are off.
 - **The action** (Undo, Clear now, Install) stays at the end of the words while they keep to two lines there, else it goes under them, so a large font never squeezes the sentence.
 - **Behaviour is unchanged:** messages queue, last as long as before (longer with TalkBack), and every Undo does what it did. They sit in the Scaffold's slot, above the floating button, the keyboard and the navigation bar.
 - **Settings and the editor** now say theirs on the screen instead of in a system toast.
@@ -1391,3 +1391,15 @@ One menu look, `ActionMenu` in `:design`, after tutti's: 12 dp corners on `surfa
 - **A menu is for actions, never for a value.** Move to folder and the editor's folder chip open a `ChoiceSheet` with the current folder checked (`FolderSheet`), as Switch back to does; New folder… sits under the list in the editor. Choosing the folder it is already in just closes the sheet.
 - The items and their order are as before, apart from the divider; the keyboard's own menus are untouched.
 - Renders: `PASTILLE_RENDERS=<dir> ./gradlew :app:testFdroidDebugUnitTest --tests 'app.beansontoast.pastille.redesign.RowMenu*' --tests 'app.beansontoast.pastille.redesign.Folders*' --tests 'app.beansontoast.pastille.redesign.ListMenu*'`.
+
+## 29. Sheets and dialogs (2027-01-02) — overrides the surfaces and titles of §9.1, §12, §14.2 and §15
+
+Every sheet is the choice sheet's: `PanelSheet` and `SheetTitle` in `:design`, `surfaceContainerLow` with Material's handle, a `headlineSmall` title 20 dp in, and the page clearly behind it (60 % scrim). Every dialog is `MessageDialog`, on the same surface with a hairline edge.
+
+- **Share, Organise and Update** take the surface, the title and the 20 dp sides. Organise's folders are the app's own folder chips, so the chosen one has its glyph and a heavier label and not only a fill. They scroll when a large font makes them taller than the screen.
+- **"Where should Pastille sync?" is a sheet** of three rows, each with a glyph, instead of a dialog of bare text; a swipe, Back or a tap outside leaves it, as Cancel did.
+- **A dialog's main button is filled and names what it does** (Delete forever, Empty bin, Add, Import, Restore, Copy); the way out is a quiet text button. A destructive question is headed by a bin, so it is a shape and words before it is a colour. Every question still asks, and none was added.
+- **The delete-folder question names its folder again:** it had lost it ("Delete ?").
+- **Haptics go through one helper** (`Haptics`, now in `:design`, the same calls for the keyboard): select for a choice, confirm for a dialog's button, bump for one that destroys or a name that is refused. All through the View, so Android's touch-vibration switch decides.
+- **The picker keeps the keyboard's palette and header,** since it is the keyboard in a sheet; only its scrim follows. The QR page stays ink on paper for scanners.
+- Renders: `PASTILLE_RENDERS=<dir> ./gradlew :app:testFdroidDebugUnitTest` with `--tests` on `Organise*`, `SyncPlace*`, `DeleteFolder*`, `EmptyBin*`, `Share*` and `Import*` in `app.beansontoast.pastille.redesign`.

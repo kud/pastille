@@ -35,12 +35,11 @@ import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.AutoDelete
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.Height
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.Keyboard
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
@@ -121,6 +120,7 @@ import app.beansontoast.pastille.settings.KeyboardStyle
 import app.beansontoast.pastille.settings.PanelHeight
 import app.beansontoast.pastille.settings.PastilleSettings
 import app.beansontoast.pastille.settings.PhotoAccessAction
+import app.beansontoast.pastille.settings.ReturnChoice
 import app.beansontoast.pastille.settings.canSwitchOff
 import app.beansontoast.pastille.settings.photoAccessAction
 import app.beansontoast.pastille.settings.returnKeyboardChoices
@@ -353,7 +353,7 @@ private fun ClipboardGroup(settings: PastilleSettings) {
                 delay = it
                 settings.clipboardClearDelay = it
             },
-            icon = rememberVectorPainter(Icons.Rounded.ContentPaste),
+            icon = rememberVectorPainter(Icons.Rounded.AutoDelete),
             note = "Only clears when Pastille can confirm the clipboard still holds its own copy.",
         )
     }
@@ -372,7 +372,7 @@ private fun PhotosGroup(settings: PastilleSettings) {
         SwitchRow(
             title = "Return after an image",
             detail = "Leave it off to paste several images in a row",
-            icon = rememberVectorPainter(Icons.Rounded.Image),
+            icon = rememberVectorPainter(Icons.AutoMirrored.Rounded.KeyboardReturn),
             checked = returnAfterImage,
             onCheckedChange = {
                 returnAfterImage = it
@@ -480,37 +480,48 @@ private fun ReturnKeyboardRow(settings: PastilleSettings) {
         SettingsRow(
             title = "Switch back to",
             detail = "After a snippet or image goes in",
-            icon = rememberVectorPainter(Icons.Rounded.Keyboard),
+            icon = rememberVectorPainter(Icons.Rounded.SwapHoriz),
         )
-        // The checks start at the text column, under the row's title, never in its glyph column.
-        Column(Modifier.selectableGroup()) {
-            choices.forEach { choice ->
-                // A language row nests under its keyboard and shows its name alone; the keyboard it
-                // belongs to is the row above, and TalkBack still hears it ("French, FR · Gboard").
-                val language = choice.subtype != null
-                ChoiceOption(
-                    label = choice.label,
-                    detail = if (language) null else choice.note,
-                    reason = if (choice.available) null else choice.note,
-                    selected = choice.selected,
-                    indent = ReturnIndent + if (language) ChoiceStep else 0.dp,
-                    modifier = if (language && choice.note != null) {
-                        Modifier.semantics { contentDescription = "${choice.label}, ${choice.note}" }
-                    } else {
-                        Modifier
-                    },
-                    onClick = {
-                        chosen = choice.value to choice.subtype
-                        settings.setReturnKeyboard(choice.value, choice.subtype)
-                    },
-                )
-            }
-        }
+        KeyboardChoices(
+            choices = choices,
+            isTyping = { id -> (enabled + installed).firstOrNull { it.id == id }?.typing ?: true },
+            onChoose = { choice ->
+                chosen = choice.value to choice.subtype
+                settings.setReturnKeyboard(choice.value, choice.subtype)
+            },
+        )
         if (choices.any { !it.available }) {
             TextButton(
                 onClick = { context.startActivity(Intent(AndroidSettings.ACTION_INPUT_METHOD_SETTINGS)) },
                 modifier = Modifier.align(Alignment.End).padding(end = 8.dp, bottom = 8.dp),
             ) { Text("Enable keyboards") }
+        }
+    }
+}
+
+/** The list under Switch back to, each keyboard with its own icon. */
+@Composable
+internal fun KeyboardChoices(choices: List<ReturnChoice>, isTyping: (String?) -> Boolean, onChoose: (ReturnChoice) -> Unit) {
+    // The checks start at the text column, under the row's title, never in its glyph column.
+    Column(Modifier.selectableGroup()) {
+        choices.forEach { choice ->
+            // A language row nests under its keyboard and shows its name alone; the keyboard it
+            // belongs to is the row above, and TalkBack still hears it ("French, FR · Gboard").
+            val language = choice.subtype != null
+            ChoiceOption(
+                label = choice.label,
+                detail = if (language) null else choice.note,
+                reason = if (choice.available) null else choice.note,
+                selected = choice.selected,
+                indent = ReturnIndent + if (language) ChoiceStep else 0.dp,
+                modifier = if (language && choice.note != null) {
+                    Modifier.semantics { contentDescription = "${choice.label}, ${choice.note}" }
+                } else {
+                    Modifier
+                },
+                onClick = { onChoose(choice) },
+                picture = if (language) null else ({ KeyboardIcon(choice.value, isTyping(choice.value)) }),
+            )
         }
     }
 }

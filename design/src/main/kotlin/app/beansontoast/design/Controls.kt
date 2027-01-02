@@ -230,7 +230,8 @@ fun <T> ChoiceSheet(
  * One choice as a full-width row, in a [ChoiceSheet] or listed openly in a [SettingsGroup] (inside a
  * `selectableGroup`). The chosen one carries a check and a semibold name, so it never rests on
  * colour; TalkBack hears a radio button. [indent] moves it right, to a row's text column or one step
- * under the choice it belongs to ([ChoiceStep]).
+ * under the choice it belongs to ([ChoiceStep]). [picture] is the option's own, 24 dp after the check
+ * and decorative to TalkBack; an option one step in lines its name up with the pictured one above.
  */
 @Composable
 fun ChoiceOption(
@@ -241,6 +242,7 @@ fun ChoiceOption(
     detail: String? = null,
     reason: String? = null,
     indent: Dp = 0.dp,
+    picture: (@Composable () -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val select = rememberSelectHaptic()
@@ -267,6 +269,10 @@ fun ChoiceOption(
             }
         }
         Spacer(Modifier.width(16.dp))
+        if (picture != null) {
+            Box(rowFade(reason).size(24.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) { picture() }
+            Spacer(Modifier.width(12.dp))
+        }
         Column(Modifier.weight(1f)) {
             Text(
                 label,

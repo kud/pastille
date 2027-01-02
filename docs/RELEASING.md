@@ -16,6 +16,8 @@ Tick `dry_run` to do everything except push, tag and release; it runs from any b
 
 Before running it, commit `fastlane/metadata/android/en-US/changelogs/<code>.txt` to `main`, where `<code>` is the current `versionCode` + 1, at most 500 characters. It becomes the GitHub release notes and F-Droid's "What's new".
 
+If a screen in the store listing changed, run `./scripts/store-images.sh` first, look at the six images, and commit them too: F-Droid reads them from the release tag.
+
 The run then:
 
 1. Refuses unless the tag is new, `X.Y.Z` is above the current `versionName`, and the changelog is there and short enough (`.github/scripts/release-version.sh`).

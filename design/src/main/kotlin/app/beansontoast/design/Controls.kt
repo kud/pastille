@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -185,7 +186,6 @@ fun <T> ChoiceRow(
 }
 
 /** A list of choices in a sheet titled with the setting, one [ChoiceOption] each; choosing closes it. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> ChoiceSheet(
     title: String,
@@ -194,6 +194,33 @@ fun <T> ChoiceSheet(
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
     note: String? = null,
+) {
+    ChoiceSheet(title, onDismiss, note) {
+        options.forEachIndexed { index, option ->
+            if (index > 0) ChoiceDivider()
+            ChoiceOption(
+                label = option.label,
+                selected = option.value == selected,
+                onClick = { onSelect(option.value) },
+                detail = option.detail,
+                reason = option.reason,
+            )
+        }
+    }
+}
+
+/**
+ * The same sheet for a list the app lays out itself: [ChoiceOption]s with pictures or steps, and
+ * [ChoiceDivider]s between them. [footer] goes under the card: the way to get more choices, say.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ChoiceSheet(
+    title: String,
+    onDismiss: () -> Unit,
+    note: String? = null,
+    footer: (@Composable ColumnScope.() -> Unit)? = null,
+    choices: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -210,27 +237,22 @@ fun <T> ChoiceSheet(
         )
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
             if (note != null) Box(Modifier.padding(start = 4.dp, end = 4.dp, bottom = 16.dp)) { QuietText(note) }
-            TonalCard(Modifier.selectableGroup()) {
-                options.forEachIndexed { index, option ->
-                    if (index > 0) TonalDivider(Modifier.padding(start = 52.dp, end = 16.dp))
-                    ChoiceOption(
-                        label = option.label,
-                        selected = option.value == selected,
-                        onClick = { onSelect(option.value) },
-                        detail = option.detail,
-                        reason = option.reason,
-                    )
-                }
-            }
+            TonalCard(Modifier.selectableGroup(), content = choices)
+            footer?.invoke(this)
         }
     }
 }
+
+/** The hairline between two choices of a [ChoiceSheet], from the names on. */
+@Composable
+fun ChoiceDivider() = TonalDivider(Modifier.padding(start = 52.dp, end = 16.dp))
 
 /**
  * One choice as a full-width row, in a [ChoiceSheet] or listed openly in a [SettingsGroup] (inside a
  * `selectableGroup`). The chosen one carries a check and a semibold name, so it never rests on
  * colour; TalkBack hears a radio button. [indent] moves it right, to a row's text column or one step
- * under the choice it belongs to ([ChoiceStep]).
+ * under the choice it belongs to ([ChoiceStep]). [picture] is the option's own, 24 dp after the check
+ * and decorative to TalkBack; an option one step in lines its name up with the pictured one above.
  */
 @Composable
 fun ChoiceOption(
@@ -241,6 +263,7 @@ fun ChoiceOption(
     detail: String? = null,
     reason: String? = null,
     indent: Dp = 0.dp,
+    picture: (@Composable () -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val select = rememberSelectHaptic()
@@ -267,6 +290,10 @@ fun ChoiceOption(
             }
         }
         Spacer(Modifier.width(16.dp))
+        if (picture != null) {
+            Box(rowFade(reason).size(24.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) { picture() }
+            Spacer(Modifier.width(12.dp))
+        }
         Column(Modifier.weight(1f)) {
             Text(
                 label,

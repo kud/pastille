@@ -65,6 +65,9 @@ import app.beansontoast.pastille.images.ImageStore
 import app.beansontoast.pastille.model.SnippetRecord
 import app.beansontoast.pastille.settings.BackupProblem
 import app.beansontoast.pastille.settings.PastilleSettings
+import app.beansontoast.design.ChoiceSheet
+import app.beansontoast.pastille.settings.ReturnChoice
+import app.beansontoast.pastille.ui.KeyboardChoices
 import app.beansontoast.pastille.ui.SettingsScreen
 import app.beansontoast.pastille.ui.SnippetEditorScreen
 import app.beansontoast.pastille.ui.SnippetListScreen
@@ -105,16 +108,40 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
         repository = SnippetRepository.forDatabase(db)
         shadowOf(app).grantPermissions(photoPermission())
         val pastille = InputMethodInfo(app.packageName, "app.beansontoast.pastille.ime.PastilleIme", "Pastille", null)
-        // Settings › Switch back to lists the other enabled keyboards: two invented ones there.
-        val others = if (screen.startsWith("settings")) listOf(
-            InputMethodInfo("com.example.keys", "com.example.keys.Ime", "Gboard", null),
-            InputMethodInfo("com.example.voice", "com.example.voice.Ime", "Voice typing", null),
+        // Settings › Switch back to lists the other enabled keyboards: invented ones, two with an icon.
+        val others = if (screen.startsWith("settings")) listOfNotNull(
+            keyboard("com.example.keys", "Gboard", 0xFF3B6FD4.toInt(), "G"),
+            keyboard("com.example.type", "Typewell", 0xFF2E8B6F.toInt(), "T").takeIf { screen == "settings-switch-back" },
+            keyboard("com.example.plain", "Plain keys", null, "").takeIf { screen == "settings-switch-back" },
+            keyboard("com.example.voice", "Voice typing", null, "", mode = "voice"),
         ) else emptyList()
         listOf<Context>(app, compose.activity).forEach {
-            shadowOf(it.getSystemService(InputMethodManager::class.java)).setEnabledInputMethodInfoList(listOf(pastille) + others)
+            shadowOf(it.getSystemService(InputMethodManager::class.java)).apply {
+                setEnabledInputMethodInfoList(listOf(pastille) + others)
+                setInputMethodInfoList(listOf(pastille) + others)
+            }
         }
     }
+    /** An invented keyboard; [colour] null for one that brings no icon. */
+    private fun keyboard(pkg: String, label: String, colour: Int?, letter: String, mode: String = "keyboard"): InputMethodInfo {
+        val info = InputMethodInfo(pkg, "$pkg.Ime", label, null)
+        if (colour != null) {
+            val bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colour }
+            Canvas(bitmap).apply {
+                drawCircle(48f, 48f, 48f, paint)
+                paint.color = 0xFFFFFFFF.toInt(); paint.textSize = 60f; paint.textAlign = Paint.Align.CENTER
+                drawText(letter, 48f, 69f, paint)
+            }
+            info.serviceInfo.icon = ICON_ID
+            shadowOf(app.packageManager).addDrawableResolution(pkg, ICON_ID, android.graphics.drawable.BitmapDrawable(app.resources, bitmap))
+        }
+        if (mode == "voice") info.addVoiceSubtype()
+        return info
+    }
     @Test fun render() = when (screen) {
+        "settings-switch-back" -> settingsSwitchBack()
+        "settings-keyboards" -> settingsKeyboards()
         "list" -> list()
         "list-wide" -> list()
         "list-menu" -> listMenu()
@@ -241,6 +268,33 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
         PastilleSettings.forContext(app).apply { snippetsEnabled = false; stickersEnabled = false }
         compose.setContent { PastilleTheme(darkTheme = dark) { SettingsScreen(onBack = {}) } }
         settle(); compose.onNodeWithText("Clear after copying").performScrollTo(); settle(); capture("settings-last-tab")
+    }
+    private fun settingsSwitchBack() {
+        compose.setContent { PastilleTheme(darkTheme = dark) { SettingsScreen(onBack = {}) } }
+        settle(); compose.onNodeWithText("Show in the keyboard").performScrollTo(); settle(); capture("settings-switch-back")
+        compose.onNodeWithText("Switch back to").performClick(); settle(); captureWindows("settings-switch-back-sheet")
+    }
+    /** The sheet's list with two languages under one keyboard and one that isn't enabled. */
+    private fun settingsKeyboards() {
+        fun row(value: String, label: String, subtype: Int? = null, note: String? = null, available: Boolean = true, selected: Boolean = false) =
+            ReturnChoice(value, subtype, label, note, available, selected)
+        compose.setContent {
+            PastilleTheme(darkTheme = dark) {
+                ChoiceSheet("Switch back to", onDismiss = {}, note = "After a snippet or image goes in, and from the keyboard button") {
+                    KeyboardChoices(
+                        listOf(
+                            row(PastilleSettings.PREVIOUS_KEYBOARD, "Previous keyboard", note = "Whichever you used before Pastille"),
+                            row("com.example.keys/.Ime", "Gboard", note = "Whichever language it had last"),
+                            row("com.example.keys/.Ime", "English (UK)", subtype = 1, note = "GB · Gboard"),
+                            row("com.example.keys/.Ime", "Français (France)", subtype = 2, note = "FR · Gboard", selected = true),
+                            row("com.example.plain/.Ime", "Plain keys", note = "Not enabled", available = false),
+                        ),
+                        isTyping = { true }, onChoose = {},
+                    )
+                }
+            }
+        }
+        settle(); captureWindows("settings-keyboards")
     }
     private fun settingsClear() {
         compose.setContent { PastilleTheme(darkTheme = dark) { SettingsScreen(onBack = {}) } }
@@ -520,6 +574,10 @@ class SettingsDisabledDark : RedesignRenders(true, "settings-disabled")
 class SettingsDisabledLight : RedesignRenders(false, "settings-disabled")
 class SettingsLastTabDark : RedesignRenders(true, "settings-last-tab")
 class SettingsLastTabLight : RedesignRenders(false, "settings-last-tab")
+class SettingsSwitchBackDark : RedesignRenders(true, "settings-switch-back")
+class SettingsSwitchBackLight : RedesignRenders(false, "settings-switch-back")
+class SettingsKeyboardsDark : RedesignRenders(true, "settings-keyboards")
+class SettingsKeyboardsLight : RedesignRenders(false, "settings-keyboards")
 class SettingsClearDark : RedesignRenders(true, "settings-clear")
 class SettingsClearLight : RedesignRenders(false, "settings-clear")
 class ShareImageDark : RedesignRenders(true, "share-image")
@@ -583,6 +641,16 @@ private fun Bubble(text: String, mine: Boolean) {
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         )
     }
+}
+
+private const val ICON_ID = 0x7f990001
+
+/** InputMethodInfo's test constructor takes no subtypes; a voice one is what makes it voice input. */
+private fun InputMethodInfo.addVoiceSubtype() {
+    val voice = android.view.inputmethod.InputMethodSubtype.InputMethodSubtypeBuilder().setSubtypeMode("voice").build()
+    val field = InputMethodInfo::class.java.getDeclaredField("mSubtypes").apply { isAccessible = true }
+    val array = field.type.getDeclaredConstructor(List::class.java).apply { isAccessible = true }.newInstance(listOf(voice))
+    field.set(this, array)
 }
 
 internal fun writePng(bitmap: Bitmap, file: File) {

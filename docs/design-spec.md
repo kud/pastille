@@ -1399,6 +1399,7 @@ Every sheet is the choice sheet's: `PanelSheet` and `SheetTitle` in `:design`, `
 - **Share, Organise and Update** take the surface, the title and the 20 dp sides. Organise's folders are the app's own folder chips, so the chosen one has its glyph and a heavier label and not only a fill. They scroll when a large font makes them taller than the screen.
 - **"Where should Pastille sync?" is a sheet** of three rows, each with a glyph, instead of a dialog of bare text; a swipe, Back or a tap outside leaves it, as Cancel did.
 - **A dialog's main button is filled and names what it does** (Delete forever, Empty bin, Add, Import, Restore, Copy); the way out is a quiet text button. A destructive question is headed by a bin, so it is a shape and words before it is a colour. Every question still asks, and none was added.
+- **The delete-folder question names its folder again:** it had lost it ("Delete ?").
 - **Haptics go through one helper** (`Haptics`, now in `:design`, the same calls for the keyboard): select for a choice, confirm for a dialog's button, bump for one that destroys or a name that is refused. All through the View, so Android's touch-vibration switch decides.
 - **The picker keeps the keyboard's palette and header,** since it is the keyboard in a sheet; only its scrim follows. The QR page stays ink on paper for scanners.
 - Renders: `PASTILLE_RENDERS=<dir> ./gradlew :app:testFdroidDebugUnitTest` with `--tests` on `Organise*`, `SyncPlace*`, `DeleteFolder*`, `EmptyBin*`, `Share*` and `Import*` in `app.beansontoast.pastille.redesign`.

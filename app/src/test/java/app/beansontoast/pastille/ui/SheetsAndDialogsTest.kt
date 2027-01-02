@@ -48,7 +48,7 @@ class SheetsAndDialogsTest {
     private fun waitFor(text: String) = compose.waitUntil(5_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     private fun button(text: String) = compose.onNode(hasText(text) and hasClickAction())
 
-    @Test fun `only Delete deletes a folder`() {
+    @Test fun `deleting a folder names it, and only Delete deletes`() {
         runBlocking { repository.upsert(SnippetRecord(title = "Note", text = "Body", categoryId = repository.createCategory("Work"))) }
         compose.setContent { PastilleTheme(darkTheme = true) { SnippetListScreen(repository = repository, onCreate = {}, onEdit = {}, onOpenSettings = {}) } }
         fun ask() {
@@ -56,7 +56,8 @@ class SheetsAndDialogsTest {
             compose.onAllNodesWithText("Work")[0].performTouchInput { longClick() }
             waitFor("Rename")
             button("Delete").performClick()
-            waitFor("Delete ?")
+            compose.onNodeWithText("Delete “Work”?").assertExists()
+            compose.onNodeWithText("Snippets in “Work” move to the top level.").assertExists()
         }
         ask()
         button("Cancel").performClick()

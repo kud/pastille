@@ -483,7 +483,7 @@ fun SnippetListScreen(
 
     deletingFolder?.let { folder ->
         MessageDialog(
-            title = "Delete ?",
+            title = "Delete “${folder.name}”?",
             icon = rememberVectorPainter(Icons.Rounded.Delete),
             onDismiss = { deletingFolder = null },
             confirm = DialogAction("Delete", destructive = true) {
@@ -491,7 +491,7 @@ fun SnippetListScreen(
                 deletingFolder = null
             },
             dismissLabel = "Cancel",
-        ) { Text("Snippets in  move to the top level.") }
+        ) { Text("Snippets in “${folder.name}” move to the top level.") }
     }
 
     if (organising != null) {

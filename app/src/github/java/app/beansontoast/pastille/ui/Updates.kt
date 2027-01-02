@@ -17,6 +17,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
+import app.beansontoast.design.MenuAction
+import app.beansontoast.design.MenuDivider
 import app.beansontoast.design.MessageKind
 import app.beansontoast.design.SettingsRow
 import app.beansontoast.design.SwitchRow
@@ -25,11 +27,7 @@ import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SystemUpdate
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -271,16 +269,11 @@ internal fun UpdateMenuItem(onOpenUpdate: () -> Unit, onDismissMenu: () -> Unit)
     val found by updater.found.collectAsStateWithLifecycle()
     val version = found
     if (cue != UpdateCue.NOTICE || version == null) return
-    HorizontalDivider()
-    DropdownMenuItem(
-        text = { Text("Update to $version") },
-        leadingIcon = { Icon(Icons.Rounded.SystemUpdate, contentDescription = null) },
-        colors = MenuDefaults.itemColors(leadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant),
-        onClick = {
-            onDismissMenu()
-            onOpenUpdate()
-        },
-    )
+    MenuDivider()
+    MenuAction("Update to $version", rememberVectorPainter(Icons.Rounded.SystemUpdate), onClick = {
+        onDismissMenu()
+        onOpenUpdate()
+    })
 }
 
 /** "See releases on GitHub" with the open-in-browser mark: the way out of a failed check. */

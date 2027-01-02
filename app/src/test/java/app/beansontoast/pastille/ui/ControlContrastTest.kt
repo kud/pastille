@@ -43,6 +43,8 @@ class ControlContrastTest {
                 listOf(c.surfaceContainer, c.surfaceContainerHigh).flatMap { listOf(c.onSurface to it, c.onSurfaceVariant to it) } +
                 // A message: its words, its action and its glyphs.
                 listOf(c.onSurface, c.onSurfaceVariant, c.primary).map { it to c.surfaceContainerHighest } +
+                // A menu: a destructive item's words.
+                (c.error to c.surfaceContainerHigh) +
                 // A disabled row's title, faded to 0.6 on its card.
                 (c.onSurface.copy(alpha = 0.6f).compositeOver(c.surfaceContainer) to c.surfaceContainer)
             // A height's picture and label, chosen or not, are in full ink on the track.

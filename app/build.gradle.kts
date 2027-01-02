@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "app.pastille"
+    namespace = "app.beansontoast.pastille"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

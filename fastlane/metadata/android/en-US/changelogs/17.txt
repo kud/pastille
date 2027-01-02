@@ -1,1 +1,3 @@
-A fresh look throughout, with smoother motion. The keyboard has a Clipboard view with your recent copies. Back up images and stickers too, and sync two phones through a file you choose. Send a snippet to another phone, or show it as a QR code. Settings gain an About section. Sync now explains plainly why it failed.
+After this update, turn Pastille on again once in Android's keyboard settings, and add its Quick Settings tile again if you use it: no data is lost.
+
+A fresh look and smoother motion. The keyboard has a Clipboard view with your recent copies. Back up images and stickers too, and sync two phones through a file you choose. Send a snippet to another phone, or show it as a QR code. Settings gain an About section. Sync now explains plainly why it failed.

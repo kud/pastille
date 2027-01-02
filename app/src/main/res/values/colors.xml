@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#0B3A78</color>
-    <color name="ic_launcher_back">#2F7EF7</color>
-    <color name="ic_launcher_front">#FFF8ED</color>
-    <color name="ic_launcher_fold">#F04452</color>
-    <color name="ic_launcher_ink">#0B3A78</color>
+    <color name="ic_launcher_background">#12171F</color>
+    <color name="ic_launcher_back">#273B59</color>
+    <color name="ic_launcher_front">#F2F0EA</color>
+    <color name="ic_launcher_fold">#5C95EA</color>
+    <color name="ic_launcher_ink">#12171F</color>
     <!-- The list's ground (Theme.kt background), so the splash fades into the first screen. -->
     <color name="splash_background">#F2F5F9</color>
     <!-- The splash wordmark: the list's onSurface, so it reads like the header's. -->

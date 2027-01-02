@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The pastille mark assembling, in about half a second, on the splash (Iris, 2026-10-28): the blue
-    back disc swells into place, the cream card lands on it with a slight turn, its two ink panels
-    draw left to right, and the red corner folds down last. Every target is the still mark
-    (drawable/splash_icon.xml), so a cut-short splash, or "Remove animations" (the system then
-    skips to the end), shows the finished icon. Each start is a hold on the starting value (a delayed animator would show the still mark first), staggered, never longer than 520 ms
-    (windowSplashScreenAnimationDuration).
+    The pastille mark assembling, in about half a second, on the splash: the slate back disc swells
+    into place, the cream pastille lands on it with a slight turn, then the cobalt corner fold and
+    its soft halo appear last. Every target matches the still mark (drawable/splash_icon.xml), so a
+    cut-short splash or "Remove animations" shows the finished icon. Total duration 480 ms (within
+    the 520 ms windowSplashScreenAnimationDuration).
 -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
@@ -15,26 +14,19 @@
             android:height="288dp"
             android:viewportWidth="288"
             android:viewportHeight="288">
-            <!-- The navy disc the system used to draw (windowSplashScreenIconBackgroundColor), now ours so the word can sit under it. -->
+            <!-- The dark slate disc the system used to draw (windowSplashScreenIconBackgroundColor), now ours so the word can sit under it. -->
             <path android:fillColor="@color/ic_launcher_background" android:pathData="M200,121 A56,56 0,1 1,88 121 A56,56 0,1 1,200 121 Z" />
-            <group android:name="mark" android:scaleX="0.16398" android:scaleY="0.16398" android:translateX="60.04" android:translateY="37.04">
+            <group android:name="mark" android:scaleX="1.55556" android:scaleY="1.55556" android:translateX="60" android:translateY="37">
                 <!-- The launcher's own circle (72 of 108dp), which the system used to mask with. -->
-                <clip-path android:pathData="M853.5,512 A341.5,341.5 0,1 1,170.5 512 A341.5,341.5 0,1 1,853.5 512 Z" />
-                <group android:name="back" android:pivotX="456" android:pivotY="548">
-                    <path android:name="backFill" android:fillColor="@color/ic_launcher_back" android:pathData="M730,548 A274,274 0,1 1,182 548 A274,274 0,1 1,730 548 Z" />
+                <clip-path android:pathData="M90,54 A36,36 0,1 1,18 54 A36,36 0,1 1,90 54 Z" />
+                <path android:name="haloFill" android:fillColor="@color/ic_launcher_fold" android:fillAlpha="0.14" android:pathData="M67,22 A18,18 0,1 0,67 58 A18,18 0,1 0,67 22 Z" />
+                <group android:name="back" android:pivotX="51.5" android:pivotY="56.5">
+                    <path android:name="backFill" android:fillColor="@color/ic_launcher_back" android:pathData="M51.5,34 A22.5,22.5 0,1 0,51.5 79 A22.5,22.5 0,1 0,51.5 34 Z" />
                 </group>
-                <group android:name="card" android:pivotX="512" android:pivotY="560">
-                    <path android:name="frontFill" android:fillColor="@color/ic_launcher_front" android:pathData="M352,204 C267,225 216,304 206,393 C196,482 213,601 263,692 C316,789 415,832 532,824 C649,816 753,772 803,687 C850,607 849,491 825,402 C807,334 755,291 703,246 C654,204 583,187 505,188 C448,188 397,194 352,204 Z" />
-                    <group android:name="panel1" android:pivotX="326" android:pivotY="457">
-                        <path android:fillColor="@color/ic_launcher_ink" android:pathData="M369,382 H672 A43,43 0,0 1,715 425 V489 A43,43 0,0 1,672 532 H369 A43,43 0,0 1,326 489 V425 A43,43 0,0 1,369 382 Z" />
-                        <path android:fillColor="@color/ic_launcher_front" android:pathData="M383,420 H594 A12,12 0,0 1,606 432 A12,12 0,0 1,594 444 H383 A12,12 0,0 1,371 432 A12,12 0,0 1,383 420 Z M383,464 H504 A12,12 0,0 1,516 476 A12,12 0,0 1,504 488 H383 A12,12 0,0 1,371 476 A12,12 0,0 1,383 464 Z" />
-                    </group>
-                    <group android:name="panel2" android:pivotX="326" android:pivotY="633">
-                        <path android:fillColor="@color/ic_launcher_ink" android:pathData="M369,557 H672 A43,43 0,0 1,715 600 V667 A43,43 0,0 1,672 710 H369 A43,43 0,0 1,326 667 V600 A43,43 0,0 1,369 557 Z" />
-                        <path android:fillColor="@color/ic_launcher_front" android:pathData="M476,608 A18,18 0,1 1,440 608 A18,18 0,1 1,476 608 Z M361,675 L405,626 L446,670 L470,645 L505,684 L361,684 Z M540,596 H654 A12,12 0,0 1,666 608 A12,12 0,0 1,654 620 H540 A12,12 0,0 1,528 608 A12,12 0,0 1,540 596 Z M540,642 H610 A12,12 0,0 1,622 654 A12,12 0,0 1,610 666 H540 A12,12 0,0 1,528 654 A12,12 0,0 1,540 642 Z" />
-                    </group>
-                    <group android:name="fold" android:pivotX="816" android:pivotY="207">
-                        <path android:fillColor="@color/ic_launcher_fold" android:pathData="M661,236 C661,220 674,207 690,207 C701,207 711,212 719,220 L803,304 C811,312 816,322 816,334 C816,350 803,363 787,363 L728,363 C691,363 661,333 661,296 Z" />
+                <group android:name="card" android:pivotX="54" android:pivotY="54">
+                    <path android:name="frontFill" android:fillColor="@color/ic_launcher_front" android:pathData="M77.5,48.5 A23.5,23.5 0,1 1,59.5 30.5 L59.5,41.5 A7,7 0,0 0,66.5 48.5 Z" />
+                    <group android:name="fold" android:pivotX="75.6" android:pivotY="32.4">
+                        <path android:fillColor="@color/ic_launcher_fold" android:pathData="M62.5,33.7 C62.5,31.7 64.3,31.0 65.7,32.4 L75.6,42.3 C77.0,43.7 76.3,45.5 74.3,45.5 L67.0,45.5 A4.5,4.5 0,0 1,62.5 41.0 Z" />
                     </group>
                 </group>
             </group>
@@ -47,8 +39,8 @@
     <target android:name="back">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:propertyName="scaleX" android:valueFrom="0.55" android:valueTo="1" android:valueType="floatType" android:duration="300" android:interpolator="@android:anim/overshoot_interpolator" />
-                <objectAnimator android:propertyName="scaleY" android:valueFrom="0.55" android:valueTo="1" android:valueType="floatType" android:duration="300" android:interpolator="@android:anim/overshoot_interpolator" />
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="0.55" android:valueTo="1" android:valueType="floatType" android:duration="280" android:interpolator="@android:anim/overshoot_interpolator" />
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="0.55" android:valueTo="1" android:valueType="floatType" android:duration="280" android:interpolator="@android:anim/overshoot_interpolator" />
             </set>
         </aapt:attr>
     </target>
@@ -64,19 +56,19 @@
             <set>
                 <set android:ordering="sequentially">
                     <objectAnimator android:propertyName="scaleX" android:valueFrom="0.86" android:valueTo="0.86" android:valueType="floatType" android:duration="80" />
-                    <objectAnimator android:propertyName="scaleX" android:valueFrom="0.86" android:valueTo="1" android:valueType="floatType" android:duration="320" android:interpolator="@android:interpolator/linear_out_slow_in" />
+                    <objectAnimator android:propertyName="scaleX" android:valueFrom="0.86" android:valueTo="1" android:valueType="floatType" android:duration="300" android:interpolator="@android:interpolator/linear_out_slow_in" />
                 </set>
                 <set android:ordering="sequentially">
                     <objectAnimator android:propertyName="scaleY" android:valueFrom="0.86" android:valueTo="0.86" android:valueType="floatType" android:duration="80" />
-                    <objectAnimator android:propertyName="scaleY" android:valueFrom="0.86" android:valueTo="1" android:valueType="floatType" android:duration="320" android:interpolator="@android:interpolator/linear_out_slow_in" />
+                    <objectAnimator android:propertyName="scaleY" android:valueFrom="0.86" android:valueTo="1" android:valueType="floatType" android:duration="300" android:interpolator="@android:interpolator/linear_out_slow_in" />
                 </set>
                 <set android:ordering="sequentially">
-                    <objectAnimator android:propertyName="translateY" android:valueFrom="70" android:valueTo="70" android:valueType="floatType" android:duration="80" />
-                    <objectAnimator android:propertyName="translateY" android:valueFrom="70" android:valueTo="0" android:valueType="floatType" android:duration="320" android:interpolator="@android:interpolator/linear_out_slow_in" />
+                    <objectAnimator android:propertyName="translateY" android:valueFrom="6" android:valueTo="6" android:valueType="floatType" android:duration="80" />
+                    <objectAnimator android:propertyName="translateY" android:valueFrom="6" android:valueTo="0" android:valueType="floatType" android:duration="300" android:interpolator="@android:interpolator/linear_out_slow_in" />
                 </set>
                 <set android:ordering="sequentially">
                     <objectAnimator android:propertyName="rotation" android:valueFrom="-9" android:valueTo="-9" android:valueType="floatType" android:duration="80" />
-                    <objectAnimator android:propertyName="rotation" android:valueFrom="-9" android:valueTo="0" android:valueType="floatType" android:duration="360" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    <objectAnimator android:propertyName="rotation" android:valueFrom="-9" android:valueTo="0" android:valueType="floatType" android:duration="340" android:interpolator="@android:interpolator/fast_out_slow_in" />
                 </set>
             </set>
         </aapt:attr>
@@ -91,36 +83,26 @@
             </set>
         </aapt:attr>
     </target>
-    <target android:name="panel1">
-        <aapt:attr name="android:animation">
-            <set>
-                <set android:ordering="sequentially">
-                    <objectAnimator android:propertyName="scaleX" android:valueFrom="0" android:valueTo="0" android:valueType="floatType" android:duration="220" />
-                    <objectAnimator android:propertyName="scaleX" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:duration="220" android:interpolator="@android:interpolator/fast_out_slow_in" />
-                </set>
-            </set>
-        </aapt:attr>
-    </target>
-    <target android:name="panel2">
-        <aapt:attr name="android:animation">
-            <set>
-                <set android:ordering="sequentially">
-                    <objectAnimator android:propertyName="scaleX" android:valueFrom="0" android:valueTo="0" android:valueType="floatType" android:duration="280" />
-                    <objectAnimator android:propertyName="scaleX" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:duration="220" android:interpolator="@android:interpolator/fast_out_slow_in" />
-                </set>
-            </set>
-        </aapt:attr>
-    </target>
     <target android:name="fold">
         <aapt:attr name="android:animation">
             <set>
                 <set android:ordering="sequentially">
-                    <objectAnimator android:propertyName="scaleX" android:valueFrom="0" android:valueTo="0" android:valueType="floatType" android:duration="340" />
-                    <objectAnimator android:propertyName="scaleX" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:duration="180" android:interpolator="@android:anim/overshoot_interpolator" />
+                    <objectAnimator android:propertyName="scaleX" android:valueFrom="0" android:valueTo="0" android:valueType="floatType" android:duration="290" />
+                    <objectAnimator android:propertyName="scaleX" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:duration="190" android:interpolator="@android:anim/overshoot_interpolator" />
                 </set>
                 <set android:ordering="sequentially">
-                    <objectAnimator android:propertyName="scaleY" android:valueFrom="0" android:valueTo="0" android:valueType="floatType" android:duration="340" />
-                    <objectAnimator android:propertyName="scaleY" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:duration="180" android:interpolator="@android:anim/overshoot_interpolator" />
+                    <objectAnimator android:propertyName="scaleY" android:valueFrom="0" android:valueTo="0" android:valueType="floatType" android:duration="290" />
+                    <objectAnimator android:propertyName="scaleY" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:duration="190" android:interpolator="@android:anim/overshoot_interpolator" />
+                </set>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="haloFill">
+        <aapt:attr name="android:animation">
+            <set>
+                <set android:ordering="sequentially">
+                    <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="0" android:valueType="floatType" android:duration="260" />
+                    <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="0.14" android:valueType="floatType" android:duration="200" android:interpolator="@android:interpolator/linear" />
                 </set>
             </set>
         </aapt:attr>

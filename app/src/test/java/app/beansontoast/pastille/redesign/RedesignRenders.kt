@@ -65,6 +65,9 @@ import app.beansontoast.pastille.images.ImageStore
 import app.beansontoast.pastille.model.SnippetRecord
 import app.beansontoast.pastille.settings.BackupProblem
 import app.beansontoast.pastille.settings.PastilleSettings
+import app.beansontoast.design.ChoiceSheet
+import app.beansontoast.pastille.settings.ReturnChoice
+import app.beansontoast.pastille.ui.KeyboardChoices
 import app.beansontoast.pastille.ui.SettingsScreen
 import app.beansontoast.pastille.ui.SnippetEditorScreen
 import app.beansontoast.pastille.ui.SnippetListScreen
@@ -138,6 +141,7 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
     }
     @Test fun render() = when (screen) {
         "settings-switch-back" -> settingsSwitchBack()
+        "settings-keyboards" -> settingsKeyboards()
         "list" -> list()
         "list-wide" -> list()
         "list-menu" -> listMenu()
@@ -268,6 +272,29 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
     private fun settingsSwitchBack() {
         compose.setContent { PastilleTheme(darkTheme = dark) { SettingsScreen(onBack = {}) } }
         settle(); compose.onNodeWithText("Show in the keyboard").performScrollTo(); settle(); capture("settings-switch-back")
+        compose.onNodeWithText("Switch back to").performClick(); settle(); captureWindows("settings-switch-back-sheet")
+    }
+    /** The sheet's list with two languages under one keyboard and one that isn't enabled. */
+    private fun settingsKeyboards() {
+        fun row(value: String, label: String, subtype: Int? = null, note: String? = null, available: Boolean = true, selected: Boolean = false) =
+            ReturnChoice(value, subtype, label, note, available, selected)
+        compose.setContent {
+            PastilleTheme(darkTheme = dark) {
+                ChoiceSheet("Switch back to", onDismiss = {}, note = "After a snippet or image goes in, and from the keyboard button") {
+                    KeyboardChoices(
+                        listOf(
+                            row(PastilleSettings.PREVIOUS_KEYBOARD, "Previous keyboard", note = "Whichever you used before Pastille"),
+                            row("com.example.keys/.Ime", "Gboard", note = "Whichever language it had last"),
+                            row("com.example.keys/.Ime", "English (UK)", subtype = 1, note = "GB · Gboard"),
+                            row("com.example.keys/.Ime", "Français (France)", subtype = 2, note = "FR · Gboard", selected = true),
+                            row("com.example.plain/.Ime", "Plain keys", note = "Not enabled", available = false),
+                        ),
+                        isTyping = { true }, onChoose = {},
+                    )
+                }
+            }
+        }
+        settle(); captureWindows("settings-keyboards")
     }
     private fun settingsClear() {
         compose.setContent { PastilleTheme(darkTheme = dark) { SettingsScreen(onBack = {}) } }
@@ -549,6 +576,8 @@ class SettingsLastTabDark : RedesignRenders(true, "settings-last-tab")
 class SettingsLastTabLight : RedesignRenders(false, "settings-last-tab")
 class SettingsSwitchBackDark : RedesignRenders(true, "settings-switch-back")
 class SettingsSwitchBackLight : RedesignRenders(false, "settings-switch-back")
+class SettingsKeyboardsDark : RedesignRenders(true, "settings-keyboards")
+class SettingsKeyboardsLight : RedesignRenders(false, "settings-keyboards")
 class SettingsClearDark : RedesignRenders(true, "settings-clear")
 class SettingsClearLight : RedesignRenders(false, "settings-clear")
 class ShareImageDark : RedesignRenders(true, "share-image")

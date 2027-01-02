@@ -39,7 +39,6 @@ import androidx.compose.material.icons.rounded.AutoDelete
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.Height
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
@@ -87,15 +86,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.beansontoast.design.Choice
+import app.beansontoast.design.ChoiceDivider
 import app.beansontoast.design.ChoiceOption
 import app.beansontoast.design.ChoiceRow
+import app.beansontoast.design.ChoiceSheet
 import app.beansontoast.design.ChoiceStep
 import app.beansontoast.design.LocalRowSurface
 import app.beansontoast.design.OpensChevron
 import app.beansontoast.design.OptionsRow
 import app.beansontoast.design.SettingsGroup
 import app.beansontoast.design.SettingsRow
-import app.beansontoast.design.SettingsTextInset
 import app.beansontoast.design.SwitchRow
 import app.beansontoast.pastille.PastilleApplication
 import app.beansontoast.pastille.backup.AutoBackup
@@ -475,59 +475,74 @@ private fun ReturnKeyboardRow(settings: PastilleSettings) {
     }
     var chosen by remember { mutableStateOf(settings.returnKeyboardId to settings.returnKeyboardSubtype) }
     val choices = returnKeyboardChoices(chosen.first, chosen.second, enabled, installed)
-    // One surface with no seams: the row, its choices and the way to get more are one setting.
-    Column(Modifier.background(LocalRowSurface.current)) {
-        SettingsRow(
+    val isTyping = { id: String? -> (enabled + installed).firstOrNull { it.id == id }?.typing ?: true }
+    var open by rememberSaveable { mutableStateOf(false) }
+    // The row answers by itself: the keyboard it will really go to, with that keyboard's own icon. One
+    // since uninstalled or disabled shows what takes its place (returnKeyboardChoices).
+    val current = choices.first { it.selected }
+    SettingsRow(
+        title = "Switch back to",
+        detail = if (current.subtype == null) {
+            current.label
+        } else {
+            "${choices.first { it.value == current.value && it.subtype == null }.label} · ${current.label}"
+        },
+        leading = { KeyboardIcon(current.value, isTyping(current.value)) },
+        onClick = { open = true },
+    )
+    if (open) {
+        ChoiceSheet(
             title = "Switch back to",
-            detail = "After a snippet or image goes in",
-            icon = rememberVectorPainter(Icons.Rounded.SwapHoriz),
-        )
-        KeyboardChoices(
-            choices = choices,
-            isTyping = { id -> (enabled + installed).firstOrNull { it.id == id }?.typing ?: true },
-            onChoose = { choice ->
+            onDismiss = { open = false },
+            // Never disabled with the two Return switches off: the keyboard button goes there too.
+            note = "After a snippet or image goes in, and from the keyboard button",
+            footer = if (choices.all { it.available }) {
+                null
+            } else {
+                {
+                    TextButton(
+                        onClick = {
+                            open = false
+                            context.startActivity(Intent(AndroidSettings.ACTION_INPUT_METHOD_SETTINGS))
+                        },
+                        modifier = Modifier.align(Alignment.End),
+                    ) { Text("Enable keyboards") }
+                }
+            },
+        ) {
+            KeyboardChoices(choices, isTyping) { choice ->
+                open = false
                 chosen = choice.value to choice.subtype
                 settings.setReturnKeyboard(choice.value, choice.subtype)
-            },
-        )
-        if (choices.any { !it.available }) {
-            TextButton(
-                onClick = { context.startActivity(Intent(AndroidSettings.ACTION_INPUT_METHOD_SETTINGS)) },
-                modifier = Modifier.align(Alignment.End).padding(end = 8.dp, bottom = 8.dp),
-            ) { Text("Enable keyboards") }
+            }
         }
     }
 }
 
-/** The list under Switch back to, each keyboard with its own icon. */
+/** Every keyboard with its own icon, its languages stepped in under it. */
 @Composable
 internal fun KeyboardChoices(choices: List<ReturnChoice>, isTyping: (String?) -> Boolean, onChoose: (ReturnChoice) -> Unit) {
-    // The checks start at the text column, under the row's title, never in its glyph column.
-    Column(Modifier.selectableGroup()) {
-        choices.forEach { choice ->
-            // A language row nests under its keyboard and shows its name alone; the keyboard it
-            // belongs to is the row above, and TalkBack still hears it ("French, FR · Gboard").
-            val language = choice.subtype != null
-            ChoiceOption(
-                label = choice.label,
-                detail = if (language) null else choice.note,
-                reason = if (choice.available) null else choice.note,
-                selected = choice.selected,
-                indent = ReturnIndent + if (language) ChoiceStep else 0.dp,
-                modifier = if (language && choice.note != null) {
-                    Modifier.semantics { contentDescription = "${choice.label}, ${choice.note}" }
-                } else {
-                    Modifier
-                },
-                onClick = { onChoose(choice) },
-                picture = if (language) null else ({ KeyboardIcon(choice.value, isTyping(choice.value)) }),
-            )
-        }
+    choices.forEachIndexed { index, choice ->
+        // A language row nests under its keyboard and shows its name alone; the keyboard it belongs
+        // to is the row above, and TalkBack still hears it ("French, FR · Gboard").
+        val language = choice.subtype != null
+        if (index > 0 && !language) ChoiceDivider()
+        ChoiceOption(
+            label = choice.label,
+            detail = if (language) null else choice.note,
+            reason = if (choice.available) null else choice.note,
+            selected = choice.selected,
+            indent = if (language) ChoiceStep else 0.dp,
+            modifier = if (language && choice.note != null) {
+                Modifier.semantics { contentDescription = "${choice.label}, ${choice.note}" }
+            } else {
+                Modifier
+            },
+            onClick = { onChoose(choice) },
+            picture = if (language) null else ({ KeyboardIcon(choice.value, isTyping(choice.value)) }),
+        )
     }
 }
-
-/** From the card's padding to the text column of a row with a glyph. */
-private val ReturnIndent = SettingsTextInset - 16.dp
 
 @Composable
 private fun BackupGroup(settings: PastilleSettings) {

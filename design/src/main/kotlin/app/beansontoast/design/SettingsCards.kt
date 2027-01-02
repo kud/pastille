@@ -74,9 +74,6 @@ fun SettingsGroup(title: String?, modifier: Modifier = Modifier, content: @Compo
  */
 val LocalRowSurface = staticCompositionLocalOf { Color.Transparent }
 
-/** Where a row's words start when it has a glyph: 16 dp of padding, the 24 dp glyph, a 16 dp gap. */
-val SettingsTextInset = 56.dp
-
 /**
  * One settings row, the whole of it one target. At most one line under the title, in this order:
  * [reason], [notice], [detail].
@@ -86,7 +83,8 @@ val SettingsTextInset = 56.dp
  * outside it: a warning glyph leads it, so the state reads in shape and words, never colour alone.
  * [mark] leads the detail with a [StateMark]. With no [onClick] the row is information, not
  * disabled: full contrast, no ripple, read by TalkBack as one item. [detailMinLines] holds room
- * for a live line, so the row keeps its height.
+ * for a live line, so the row keeps its height. [leading] is drawn in the icon's place when there is
+ * no [icon]: an app's own, in its own colours.
  */
 @Composable
 fun SettingsRow(
@@ -95,6 +93,7 @@ fun SettingsRow(
     detail: String? = null,
     detailMinLines: Int = 1,
     icon: Painter? = null,
+    leading: (@Composable () -> Unit)? = null,
     notice: String? = null,
     mark: Boolean? = null,
     reason: String? = null,
@@ -110,7 +109,7 @@ fun SettingsRow(
     }
     val fade = rowFade(reason)
     RowFrame(
-        title, modifier, action, icon, reason, notice, detail, detailMinLines, mark, footer,
+        title, modifier, action, icon, reason, notice, detail, detailMinLines, mark, footer, leading,
         trailing = trailing?.let { control -> { Box(fade) { control() } } },
     )
 }
@@ -128,6 +127,7 @@ internal fun RowFrame(
     detailMinLines: Int = 1,
     mark: Boolean? = null,
     footer: (@Composable () -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val fade = rowFade(reason)
@@ -142,6 +142,9 @@ internal fun RowFrame(
     ) {
         if (icon != null) {
             RowIcon(icon, fade)
+            Spacer(Modifier.width(16.dp))
+        } else if (leading != null) {
+            Box(fade.size(24.dp), contentAlignment = Alignment.Center) { leading() }
             Spacer(Modifier.width(16.dp))
         }
         Column(Modifier.weight(1f)) {

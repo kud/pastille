@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.drawable.ColorDrawable
 import android.view.inputmethod.InputMethodInfo
 import android.view.inputmethod.InputMethodManager
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -54,12 +55,12 @@ class KeyboardChoicesTest {
         var chosen by mutableStateOf("a" to null as Int?)
         compose.setContent {
             PastilleTheme(darkTheme = true) {
-                KeyboardChoices(
+                Column { KeyboardChoices(
                     listOf(choice("a", "Gboard"), choice("a", "French", subtype = 1, note = "FR · Gboard"), choice("b", "Voice typing"), choice("c", "Asleep", note = "Not enabled", available = false))
                         .map { it.copy(selected = it.value == chosen.first && it.subtype == chosen.second) },
                     isTyping = { it != "b" },
                     onChoose = { chosen = it.value!! to it.subtype },
-                )
+                ) }
             }
         }
         fun left(text: String) = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.left

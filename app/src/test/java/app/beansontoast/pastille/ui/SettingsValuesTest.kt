@@ -126,14 +126,35 @@ class SettingsValuesTest {
         compose.onNodeWithText("Compact upright · Tall sideways", useUnmergedTree = true).assertExists()
     }
 
-    @Test fun `switch back to stores the keyboard, and one that isn't enabled can't be chosen`() {
+    private fun switchBack() = compose.onNode(hasText("Switch back to") and hasClickAction())
+
+    @Test fun `switch back to stores the keyboard from its sheet, and one that isn't enabled can't be chosen`() {
         show()
-        compose.onNodeWithText("Previous keyboard").performScrollTo().performClick()
-        assertEquals("previous", prefs.getString("return_keyboard_id", null))
-        compose.onNodeWithText("Gboard").performClick()
-        assertEquals("com.example.keys/.Ime", prefs.getString("return_keyboard_id", null))
-        compose.onNodeWithText("Other keys").performScrollTo().assertIsNotEnabled().assertTextContains("Not enabled")
+        switchBack().performScrollTo().assertTextContains("Gboard").performClick()
+        compose.onNodeWithText("Other keys").assertIsNotEnabled().assertTextContains("Not enabled")
         compose.onNodeWithText("Enable keyboards").assertExists()
+        compose.onNodeWithText("Previous keyboard").performClick()
+        compose.waitForIdle()
+        assertEquals("previous", prefs.getString("return_keyboard_id", null))
+        switchBack().assertTextContains("Previous keyboard").performClick()
+        compose.onNodeWithText("Gboard").performClick()
+        compose.waitForIdle()
+        assertEquals("com.example.keys/.Ime", prefs.getString("return_keyboard_id", null))
+        switchBack().assertTextContains("Gboard")
+    }
+
+    @Test fun `a chosen keyboard since uninstalled shows the one that takes its place and stays stored`() {
+        PastilleSettings.forContext(app).setReturnKeyboard("com.example.gone/.Ime", 7)
+        show()
+        switchBack().performScrollTo().assertTextContains("Gboard")
+        assertEquals("com.example.gone/.Ime", prefs.getString("return_keyboard_id", null))
+        assertEquals(7, prefs.getInt("return_keyboard_subtype", 0))
+    }
+
+    @Test fun `switch back to stays usable with both returns off, for the keyboard button`() {
+        PastilleSettings.forContext(app).apply { returnAfterSnippet = false; returnAfterImage = false }
+        show()
+        switchBack().performScrollTo().assertIsEnabled()
     }
 
     @Test fun `a sync that lost its file says so on both rows, in words`() {

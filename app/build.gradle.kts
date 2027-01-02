@@ -19,8 +19,8 @@ android {
         applicationId = "app.beansontoast.pastille"
         minSdk = 28
         targetSdk = 35
-        versionCode = 16
-        versionName = "0.1.5"
+        versionCode = 17
+        versionName = "0.1.6"
         // A vX.Y.Z-dev.N pre-release names itself here and keeps the shipped versionCode (docs/RELEASING.md).
         System.getenv("PASTILLE_VERSION_NAME")?.let { versionName = it }
     }

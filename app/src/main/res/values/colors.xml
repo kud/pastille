@@ -7,6 +7,9 @@
     <color name="ic_launcher_ink">#12171F</color>
     <!-- The list's ground (Theme.kt background), so the splash fades into the first screen. -->
     <color name="splash_background">#F2F5F9</color>
+    <!-- The splash disc: matches the launcher icon ground in light mode; lifted with a hairline in dark. -->
+    <color name="splash_disc_fill">#12171F</color>
+    <color name="splash_disc_stroke">#00000000</color>
     <!-- The splash wordmark: the list's onSurface, so it reads like the header's. -->
     <color name="splash_wordmark">#161B22</color>
 </resources>

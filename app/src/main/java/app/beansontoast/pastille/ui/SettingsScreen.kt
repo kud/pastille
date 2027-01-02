@@ -248,7 +248,7 @@ private fun HeightPage(settings: PastilleSettings) {
         }
         OptionsRow(
             title = "Portrait",
-            options = HeightChoices,
+            options = heightChoices(landscape = false),
             selected = panelPortrait,
             onSelect = { height ->
                 panelPortrait = height
@@ -258,7 +258,7 @@ private fun HeightPage(settings: PastilleSettings) {
         )
         OptionsRow(
             title = "Landscape",
-            options = HeightChoices,
+            options = heightChoices(landscape = true),
             selected = panelLandscape,
             onSelect = { height ->
                 panelLandscape = height
@@ -269,7 +269,8 @@ private fun HeightPage(settings: PastilleSettings) {
     }
 }
 
-private val HeightChoices = PanelHeight.entries.map { Choice(it, it.label) }
+private fun heightChoices(landscape: Boolean) =
+    PanelHeight.entries.map { Choice(it, it.label, icon = HeightPainter(it, landscape)) }
 
 /** Anything in a group that isn't a row (a preview, a button): on the card's own surface, at its full width. */
 @Composable

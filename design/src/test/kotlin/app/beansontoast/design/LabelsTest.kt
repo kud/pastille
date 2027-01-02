@@ -5,7 +5,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -105,6 +108,43 @@ class LabelsTest {
                 val nodes = compose.onAllNodesWithText(label, useUnmergedTree = true)
                 assertTrue(label, nodes.fetchSemanticsNodes().isNotEmpty())
                 nodes.fetchSemanticsNodes().indices.forEach { assertWhole("$label at $font", nodes[it]) }
+            }
+        }
+    }
+
+    @Test fun `pictured choices stay whole, in a row or two by two, and choosing moves nothing`() {
+        val sets = listOf(listOf("Compact", "Standard", "Roomy", "Tall"), listOf("Compacte", "Normale", "Aérée", "Haute"))
+        var chosen by mutableStateOf(0)
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                MaterialTheme {
+                    SettingsGroup("Group") {
+                        sets.forEachIndexed { i, labels ->
+                            OptionsRow("Row $i", labels.mapIndexed { n, it -> Choice(n, it, icon = ColorPainter(Color.Black)) }, chosen, onSelect = { chosen = it })
+                        }
+                    }
+                }
+            }
+        }
+        fun tops(labels: List<String>) = labels.map { compose.onNodeWithText(it, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
+        for (font in FONTS) {
+            scale = font
+            compose.waitForIdle()
+            sets.forEach { labels ->
+                labels.forEach { assertWhole("$it at $font", compose.onNodeWithText(it, useUnmergedTree = true)) }
+                chosen = 0
+                compose.waitForIdle()
+                val before = tops(labels)
+                assertEquals("one line of labels per row at $font", if (before.map { it.top }.distinct().size == 1) 1 else 2, before.map { it.top }.distinct().size)
+                // The short set holds one row at the normal size; the longer French ones may go two by two.
+                if (font <= 1f && "Compact" in labels) assertEquals("one row of four at $font", 1, before.map { it.top }.distinct().size)
+                chosen = 3
+                compose.waitForIdle()
+                tops(labels).zip(before).forEach { (now, then) ->
+                    assertEquals(then.top, now.top, 0.5f)
+                    assertEquals(then.center.x, now.center.x, 1f)
+                }
             }
         }
     }

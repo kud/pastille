@@ -49,7 +49,8 @@ import androidx.compose.ui.unit.dp
 
 /**
  * One option of a choice. [icon] shows in a [SegmentedControl], where the check takes its place once
- * chosen; [detail] and [reason] show where the option is a row. [reason] is the only way to make an
+ * chosen, and in an [OptionsRow], where it stays: there it pictures what the option does. [detail]
+ * and [reason] show where the option is a row. [reason] is the only way to make an
  * option unavailable, so it always says why.
  */
 @Immutable
@@ -82,9 +83,12 @@ fun <T> SegmentedControl(
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val style = MaterialTheme.typography.labelLarge
         val fit = measureLabels(options.map { it.label }, maxWidth, style, glyph = glyphWidth(options))
-        SegmentedTrack(label, options, selected, onSelect, reason, style, fit.inline, fit.lines)
+        SegmentedTrack(label, options, selected, onSelect, reason, style, if (fit.inline) SegmentLayout.Inline else SegmentLayout.Stacked, fit.lines)
     }
 }
+
+/** Where a segment's glyph goes: beside the label, above it, or above it as a picture that stays once chosen. */
+internal enum class SegmentLayout { Inline, Stacked, Pictured }
 
 /** How a list of labels sits in equal segments: [inline] beside the check, else on [lines] under it. */
 internal class LabelFit(val labels: List<SegmentFit.Label>, val inline: Boolean) {
@@ -93,12 +97,12 @@ internal class LabelFit(val labels: List<SegmentFit.Label>, val inline: Boolean)
 
 /** Measures every label, in its heavier (chosen) weight, at the width one segment of [trackWidth] leaves it. */
 @Composable
-internal fun measureLabels(labels: List<String>, trackWidth: Dp, style: TextStyle, glyph: Dp): LabelFit {
+internal fun measureLabels(labels: List<String>, trackWidth: Dp, style: TextStyle, glyph: Dp, columns: Int = labels.size): LabelFit {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val bold = style.copy(fontWeight = FontWeight.SemiBold)
-    return remember(labels, trackWidth, bold, glyph, density, measurer) {
-        val count = labels.size.coerceAtLeast(1)
+    return remember(labels, trackWidth, bold, glyph, columns, density, measurer) {
+        val count = columns.coerceAtLeast(1)
         val textWidth = (trackWidth - TRACK_PADDING * 2 - TRACK_GAP * (count - 1)) / count - SEGMENT_INSET * 2
         val (px, inlinePx) = with(density) { textWidth.roundToPx().coerceAtLeast(1) to (textWidth - glyph).roundToPx() }
         fun width(text: String) = measurer.measure(text, bold, softWrap = false, maxLines = 1).size.width
@@ -125,14 +129,15 @@ internal fun <T> SegmentedTrack(
     onSelect: (T) -> Unit,
     reason: String?,
     style: TextStyle,
-    inline: Boolean,
+    layout: SegmentLayout,
     lines: Int,
     modifier: Modifier = Modifier,
+    columns: Int = options.size,
 ) {
     val scheme = MaterialTheme.colorScheme
     val select = rememberSelectHaptic()
     val fill = if (LocalRowSurface.current != Color.Transparent) scheme.surfaceContainerLow else scheme.surfaceContainerHigh
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .alpha(if (reason == null) 1f else DISABLED_TRACK_ALPHA)
@@ -142,15 +147,18 @@ internal fun <T> SegmentedTrack(
             .padding(TRACK_PADDING)
             .selectableGroup()
             .semantics { contentDescription = if (reason == null) label else "$label, $reason" },
-        horizontalArrangement = Arrangement.spacedBy(TRACK_GAP),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(TRACK_GAP),
     ) {
-        options.forEach { option ->
-            val chosen = option.value == selected
-            Segment(option, chosen, enabled = reason == null, style, inline, lines) {
-                if (!chosen) {
-                    select()
-                    onSelect(option.value)
+        options.chunked(columns.coerceAtLeast(1)).forEach { line ->
+            Row(horizontalArrangement = Arrangement.spacedBy(TRACK_GAP), verticalAlignment = Alignment.CenterVertically) {
+                line.forEach { option ->
+                    val chosen = option.value == selected
+                    Segment(option, chosen, enabled = reason == null, style, layout, lines) {
+                        if (!chosen) {
+                            select()
+                            onSelect(option.value)
+                        }
+                    }
                 }
             }
         }
@@ -163,11 +171,13 @@ private fun RowScope.Segment(
     selected: Boolean,
     enabled: Boolean,
     style: TextStyle,
-    inline: Boolean,
+    layout: SegmentLayout,
     lines: Int,
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val inline = layout == SegmentLayout.Inline
+    val pictured = layout == SegmentLayout.Pictured
     val pillBase = if (LocalRowSurface.current != Color.Transparent) scheme.surfaceContainerHigh else scheme.surfaceContainerHighest
     val fill by animateColorAsState(
         if (selected) lerp(pillBase, scheme.primary, PILL_TINT) else Color.Transparent, snappyOrFade(), label = "segFill",
@@ -175,7 +185,7 @@ private fun RowScope.Segment(
     val border by animateColorAsState(
         if (selected) scheme.primary.copy(alpha = 0.52f) else Color.Transparent, snappyOrFade(), label = "segBorder",
     )
-    val ink by animateColorAsState(if (selected) scheme.onSurface else scheme.onSurfaceVariant, snappyOrFade(), label = "segText")
+    val ink by animateColorAsState(if (selected || pictured) scheme.onSurface else scheme.onSurfaceVariant, snappyOrFade(), label = "segText")
     val interaction = remember { MutableInteractionSource() }
     val frame = Modifier
         .weight(1f)
@@ -203,7 +213,17 @@ private fun RowScope.Segment(
             minLines = if (inline) 1 else lines,
         )
     }
-    if (inline) {
+    if (pictured) {
+        // Every segment draws the same picture and label in the same place; only the corner check comes and goes.
+        Box(frame) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                option.icon?.let { Icon(it, contentDescription = null, tint = ink, modifier = Modifier.size(PICTURE_SIZE)) }
+                Spacer(Modifier.height(6.dp))
+                text()
+            }
+            if (selected) SegmentGlyph(null, true, CHECK_SIZE, Modifier.align(Alignment.TopEnd))
+        }
+    } else if (inline) {
         Row(frame, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             if (selected || option.icon != null) {
                 SegmentGlyph(option.icon, selected, if (option.icon != null) ICON_SIZE else CHECK_SIZE)
@@ -224,13 +244,13 @@ private fun RowScope.Segment(
 }
 
 @Composable
-private fun SegmentGlyph(icon: Painter?, selected: Boolean, size: Dp) {
+private fun SegmentGlyph(icon: Painter?, selected: Boolean, size: Dp, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     Icon(
         if (selected || icon == null) painterResource(R.drawable.gamme_check) else icon,
         contentDescription = null,
         tint = if (selected) scheme.primary else scheme.onSurfaceVariant,
-        modifier = Modifier.size(size),
+        modifier = modifier.size(size),
     )
 }
 
@@ -247,3 +267,4 @@ private val CHECK_SIZE = 14.dp
 private val CHECK_GAP = 3.dp
 private val ICON_SIZE = 18.dp
 private val ICON_GAP = 6.dp
+private val PICTURE_SIZE = 24.dp

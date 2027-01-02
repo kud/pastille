@@ -20,11 +20,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,8 +34,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -57,12 +53,12 @@ fun SwitchRow(
     notice: String? = null,
     reason: String? = null,
 ) {
-    val select = rememberSelectHaptic()
+    val haptics = rememberHaptics()
     RowFrame(
         title = title,
         modifier = modifier,
         action = Modifier.toggleable(value = checked, enabled = reason == null, role = Role.Switch) {
-            select()
+            haptics.select()
             onCheckedChange(it)
         },
         icon = icon,
@@ -222,19 +218,8 @@ fun ChoiceSheet(
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     choices: @Composable ColumnScope.() -> Unit,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        // The page goes clearly behind: under Material's 32 % a control there still reads as live.
-        scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = SHEET_SCRIM_ALPHA),
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.semantics { heading() }.padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
-        )
+    PanelSheet(onDismiss) {
+        SheetTitle(title)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
             if (note != null) Box(Modifier.padding(start = 4.dp, end = 4.dp, bottom = 16.dp)) { QuietText(note) }
             TonalCard(Modifier.selectableGroup(), content = choices)
@@ -266,7 +251,7 @@ fun ChoiceOption(
     picture: (@Composable () -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val select = rememberSelectHaptic()
+    val haptics = rememberHaptics()
     Row(
         modifier
             .fillMaxWidth()
@@ -276,7 +261,7 @@ fun ChoiceOption(
                 enabled = reason == null,
                 role = Role.RadioButton,
                 onClick = {
-                    if (!selected) select()
+                    if (!selected) haptics.select()
                     onClick()
                 },
             )
@@ -311,4 +296,3 @@ fun ChoiceOption(
 val ChoiceStep = 36.dp
 
 private val ROW_PADDING = 16.dp
-private const val SHEET_SCRIM_ALPHA = 0.6f

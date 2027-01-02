@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.beansontoast.design.SHEET_SCRIM_ALPHA
 import app.beansontoast.pastille.data.SnippetRepository
 import app.beansontoast.pastille.ime.ChipEntry
 import app.beansontoast.pastille.ime.FilterToggleChip
@@ -193,6 +194,7 @@ fun PickerSheet(
         onDismissRequest = onDismissed,
         sheetState = sheetState,
         containerColor = palette.tray,
+        scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = SHEET_SCRIM_ALPHA),
         contentColor = palette.label,
         dragHandle = { SheetHeader(onSwitchKeyboard = actions::onSwitchKeyboard) },
     ) {

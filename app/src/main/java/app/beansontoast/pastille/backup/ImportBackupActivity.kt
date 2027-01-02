@@ -9,8 +9,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.beansontoast.design.DialogAction
+import app.beansontoast.design.MessageDialog
 import app.beansontoast.pastille.R
 import android.content.Context
 import android.content.Intent
@@ -19,13 +20,12 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
@@ -156,12 +156,14 @@ fun importInBackground(context: Context, file: File, single: String? = null) {
 /** The one-item question: Add “Wi-Fi at the cottage” to Pastille? */
 @Composable
 fun AddOneDialog(phrase: String, preview: String?, onAdd: () -> Unit, onCancel: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onCancel,
-        icon = { PastilleDialogMark() },
-        title = { Text(addOneQuestion(phrase), textAlign = TextAlign.Center) },
+    MessageDialog(
+        title = addOneQuestion(phrase),
+        mark = { PastilleDialogMark() },
+        onDismiss = onCancel,
+        confirm = DialogAction("Add", onClick = onAdd),
+        dismissLabel = "Cancel",
         // The text on the list's own card, so what is being added reads as a snippet before it is one.
-        text = preview?.let {
+        body = preview?.let {
             {
                 Text(
                     text = it,
@@ -171,13 +173,11 @@ fun AddOneDialog(phrase: String, preview: String?, onAdd: () -> Unit, onCancel: 
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))
                         .padding(16.dp),
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onAdd) { Text("Add") } },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
     )
 }
 
@@ -187,14 +187,13 @@ fun ImportConfirmDialog(
     onImport: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onCancel,
-        icon = { PastilleDialogMark() },
-        title = { Text("Import to Pastille?", textAlign = TextAlign.Center) },
-        text = { Text(importQuestion(counts)) },
-        confirmButton = { TextButton(onClick = onImport) { Text("Import") } },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
-    )
+    MessageDialog(
+        title = "Import to Pastille?",
+        mark = { PastilleDialogMark() },
+        onDismiss = onCancel,
+        confirm = DialogAction("Import", onClick = onImport),
+        dismissLabel = "Cancel",
+    ) { Text(importQuestion(counts)) }
 }
 
 /** The brand mark heading Pastille's own questions, drawn in its colours like the list's wordmark. */

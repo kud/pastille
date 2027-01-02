@@ -30,8 +30,6 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,7 +41,6 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,7 +62,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.beansontoast.design.ActionMenu
+import app.beansontoast.design.DialogAction
 import app.beansontoast.design.MenuAction
+import app.beansontoast.design.MessageDialog
 import app.beansontoast.design.showMessage
 import app.beansontoast.pastille.data.SnippetRepository
 import app.beansontoast.pastille.model.CategoryRecord
@@ -182,63 +181,50 @@ fun BinScreen(repository: SnippetRepository, onBack: () -> Unit) {
 
     if (confirmEmpty) {
         val count = binned.size
-        AlertDialog(
-            onDismissRequest = { confirmEmpty = false },
-            title = { Text(if (count == 1) "Delete 1 snippet forever?" else "Delete $count snippets forever?") },
-            text = { Text("This can't be undone.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmEmpty = false
-                        scope.launch { repository.emptyBin() }
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Empty bin") }
+        MessageDialog(
+            title = if (count == 1) "Delete 1 snippet forever?" else "Delete $count snippets forever?",
+            icon = rememberVectorPainter(Icons.Rounded.DeleteForever),
+            onDismiss = { confirmEmpty = false },
+            confirm = DialogAction("Empty bin", destructive = true) {
+                confirmEmpty = false
+                scope.launch { repository.emptyBin() }
             },
-            dismissButton = { TextButton(onClick = { confirmEmpty = false }) { Text("Cancel") } },
-        )
+            dismissLabel = "Cancel",
+        ) { Text("This can't be undone.") }
     }
 
     confirmDelete?.let { snippet ->
-        AlertDialog(
-            onDismissRequest = { confirmDelete = null },
-            title = { Text("Delete forever?") },
-            text = { Text("This can't be undone.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmDelete = null
-                        scope.launch { repository.deleteForever(snippet.id) }
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Delete forever") }
+        MessageDialog(
+            title = "Delete forever?",
+            icon = rememberVectorPainter(Icons.Rounded.DeleteForever),
+            onDismiss = { confirmDelete = null },
+            confirm = DialogAction("Delete forever", destructive = true) {
+                confirmDelete = null
+                scope.launch { repository.deleteForever(snippet.id) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancel") } },
-        )
+            dismissLabel = "Cancel",
+        ) { Text("This can't be undone.") }
     }
 
     previewing?.let { snippet ->
-        AlertDialog(
-            onDismissRequest = { previewing = null },
-            title = { Text(rowTitle(snippet.title, snippet.text).ifBlank { "Image" }) },
-            text = {
-                Column(modifier = Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
-                    SelectionContainer {
-                        Text(
-                            text = if (snippet.isImage) "Image snippet" else snippet.text,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
+        MessageDialog(
+            title = rowTitle(snippet.title, snippet.text).ifBlank { "Image" },
+            onDismiss = { previewing = null },
+            confirm = DialogAction("Restore") {
+                previewing = null
+                restore(snippet)
+            },
+            dismissLabel = "Close",
+        ) {
+            Column(modifier = Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
+                SelectionContainer {
+                    Text(
+                        text = if (snippet.isImage) "Image snippet" else snippet.text,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    previewing = null
-                    restore(snippet)
-                }) { Text("Restore") }
-            },
-            dismissButton = { TextButton(onClick = { previewing = null }) { Text("Close") } },
-        )
+            }
+        }
     }
 }
 

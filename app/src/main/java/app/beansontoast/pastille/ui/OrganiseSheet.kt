@@ -1,5 +1,11 @@
 package app.beansontoast.pastille.ui
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -17,6 +23,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import app.beansontoast.design.PanelSheet
+import app.beansontoast.design.SheetTitle
 import app.beansontoast.design.StateSwitch
 import app.beansontoast.pastille.images.AnimatedSticker
 import app.beansontoast.pastille.ime.LocalReduceMotion
@@ -29,14 +37,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.rounded.FolderOff
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.beansontoast.pastille.model.CategoryRecord
 import app.beansontoast.pastille.model.SnippetRecord
@@ -64,16 +73,10 @@ fun OrganiseSheet(
     onRename: (String) -> Unit = {},
     onDelete: () -> Unit = {},
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.fillMaxWidth().imePadding().padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
-            Text(
-                text = rowTitle(snippet.title, snippet.text).ifBlank { if (snippet.isImage) "Image" else "Snippet" },
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(16.dp))
+    val feel = rememberHaptics()
+    PanelSheet(onDismiss) {
+        SheetTitle(rowTitle(snippet.title, snippet.text).ifBlank { if (snippet.isImage) "Image" else "Snippet" }, maxLines = 2)
+        Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
             if (snippet.sticker) {
                 StickerOrganise(snippet = snippet, onSetSticker = onSetSticker, onRename = onRename, onDelete = onDelete)
                 return@Column
@@ -84,18 +87,10 @@ fun OrganiseSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(8.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = snippet.categoryId == null,
-                    onClick = { onMove(null) },
-                    label = { Text(TOP_LEVEL_LABEL) },
-                )
+            FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FolderChip(TOP_LEVEL_LABEL, Icons.Rounded.FolderOff, snippet.categoryId == null, { feel.select(); onMove(null) }, role = Role.RadioButton)
                 folders.forEach { folder ->
-                    FilterChip(
-                        selected = snippet.categoryId == folder.id,
-                        onClick = { onMove(folder.id) },
-                        label = { Text(folder.name) },
-                    )
+                    FolderChip(folder.name, Icons.Rounded.Folder, snippet.categoryId == folder.id, { feel.select(); onMove(folder.id) }, role = Role.RadioButton)
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -154,17 +149,20 @@ private fun StickerOrganise(
         onClick = onDelete,
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
     ) {
+        Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(8.dp))
         Text("Delete")
     }
 }
 
 @Composable
 private fun StickerSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
+    val feel = rememberHaptics()
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+            .toggleable(value = checked, role = Role.Switch) { feel.select(); onChange(it) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {

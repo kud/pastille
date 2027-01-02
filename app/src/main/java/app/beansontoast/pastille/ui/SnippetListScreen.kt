@@ -3,8 +3,10 @@ package app.beansontoast.pastille.ui
 import androidx.compose.foundation.layout.offset
 import app.beansontoast.design.ActionMenu
 import app.beansontoast.design.Choice
+import app.beansontoast.design.DialogAction
 import app.beansontoast.design.MenuAction
 import app.beansontoast.design.MenuDivider
+import app.beansontoast.design.MessageDialog
 import app.beansontoast.design.MessageKind
 import app.beansontoast.design.SegmentedControl
 import app.beansontoast.design.showMessage
@@ -91,7 +93,6 @@ import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -481,20 +482,16 @@ fun SnippetListScreen(
     }
 
     deletingFolder?.let { folder ->
-        AlertDialog(
-            onDismissRequest = { deletingFolder = null },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        scope.launch { repository.deleteCategory(folder.id) }
-                        deletingFolder = null
-                    },
-                ) { Text("Delete") }
+        MessageDialog(
+            title = "Delete ?",
+            icon = rememberVectorPainter(Icons.Rounded.Delete),
+            onDismiss = { deletingFolder = null },
+            confirm = DialogAction("Delete", destructive = true) {
+                scope.launch { repository.deleteCategory(folder.id) }
+                deletingFolder = null
             },
-            dismissButton = { TextButton(onClick = { deletingFolder = null }) { Text("Cancel") } },
-            title = { Text("Delete ?") },
-            text = { Text("Snippets in  move to the top level.") },
-        )
+            dismissLabel = "Cancel",
+        ) { Text("Snippets in  move to the top level.") }
     }
 
     if (organising != null) {
@@ -1324,51 +1321,41 @@ fun CategoryNameDialog(
     var name by remember(initialName) { mutableStateOf(initialName) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    scope.launch {
-                        saving = true
-                        val failure = onConfirm(name)
-                        saving = false
-                        if (failure == null) {
-                            onDismiss()
-                        } else {
-                            error = failure
-                        }
-                    }
-                },
-                enabled = name.isNotBlank() && !saving,
-            ) {
-                Text(confirmLabel)
+    val feel = rememberHaptics()
+    MessageDialog(
+        title = title,
+        onDismiss = onDismiss,
+        confirm = DialogAction(confirmLabel, enabled = name.isNotBlank() && !saving) {
+            scope.launch {
+                saving = true
+                val failure = onConfirm(name)
+                saving = false
+                if (failure == null) {
+                    onDismiss()
+                } else {
+                    feel.bump()
+                    error = failure
+                }
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
-            }
-        },
-        title = { Text(title) },
-        text = {
-            OutlinedTextField(
-                value = name,
-                onValueChange = {
-                    name = it
-                    error = null
-                },
-                label = { Text("Folder name") },
-                singleLine = true,
-                isError = error != null,
-                supportingText = {
-                    if (error != null) {
-                        Text(error ?: "")
-                    }
-                },
-            )
-        },
-    )
+        dismissLabel = "Cancel",
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = {
+                name = it
+                error = null
+            },
+            label = { Text("Folder name") },
+            singleLine = true,
+            isError = error != null,
+            supportingText = {
+                if (error != null) {
+                    Text(error ?: "")
+                }
+            },
+        )
+    }
 }
 
 private fun isPastilleEnabled(context: Context): Boolean {

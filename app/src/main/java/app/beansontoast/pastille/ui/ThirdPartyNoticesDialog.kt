@@ -7,14 +7,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import app.beansontoast.design.MessageDialog
 
 /** One piece of code from others that ships inside the app, with the licence text it asks for. */
 internal data class ThirdPartyNotice(val name: String, val usedFor: String, val licence: String)
@@ -37,11 +36,12 @@ internal val THIRD_PARTY_NOTICES = listOf(
 
 @Composable
 internal fun ThirdPartyNoticesDialog(onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-        title = { Text("Third-party notices") },
-        text = {
+    MessageDialog(
+        title = "Third-party notices",
+        onDismiss = onDismiss,
+        confirm = null,
+        dismissLabel = "Close",
+        body = {
             Column(modifier = Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
                 THIRD_PARTY_NOTICES.forEachIndexed { index, notice ->
                     if (index > 0) Spacer(Modifier.height(16.dp))

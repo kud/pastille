@@ -79,7 +79,10 @@ import app.beansontoast.design.MessageHost
 import app.beansontoast.design.MessageKind
 import app.beansontoast.design.showMessage
 import app.beansontoast.pastille.settings.ReturnChoice
+import app.beansontoast.pastille.ui.BinScreen
 import app.beansontoast.pastille.ui.KeyboardChoices
+import app.beansontoast.pastille.ui.OrganiseSheet
+import kotlinx.coroutines.flow.first
 import app.beansontoast.pastille.ui.SettingsScreen
 import app.beansontoast.pastille.ui.SnippetEditorScreen
 import app.beansontoast.pastille.ui.SnippetListScreen
@@ -180,6 +183,10 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
         "clipboard" -> keyboard(clipboard = true)
         "keyboard-settings" -> keyboard(settingsPanel = true)
         "share" -> share()
+        "organise", "organise-huge", "organise-narrow" -> organise(screen)
+        "sync-place", "sync-place-huge", "sync-place-narrow" -> syncPlace(screen)
+        "delete-folder" -> deleteFolder()
+        "empty-bin", "empty-bin-huge" -> emptyBin(screen)
         "share-image" -> shareImage()
         "qr" -> qr()
         "import" -> importOne()
@@ -277,6 +284,35 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
         wait("Move to folder")
         if (folders) { compose.onNodeWithText("Move to folder").performClick(); settle() }
         captureWindows(name)
+    }
+    private fun organise(name: String) {
+        val ids = seed()
+        val folders = runBlocking { repository.observeCategories().first() }
+        val snippet = runBlocking { repository.get(ids.getValue("Wi-Fi at the cottage"))!! }.copy(tags = listOf("home"))
+        compose.setContent {
+            PastilleTheme(darkTheme = dark) {
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
+                OrganiseSheet(snippet, folders, allTags = listOf("home", "wifi"), onMove = {}, onTagsChange = {}, onDismiss = {})
+            }
+        }
+        settle(); captureWindows(name)
+    }
+    private fun syncPlace(name: String) {
+        compose.setContent { PastilleTheme(darkTheme = dark) { SettingsScreen(onBack = {}) } }
+        settle(); compose.onNodeWithText("Sync automatically").performScrollTo().performClick(); settle(); captureWindows(name)
+    }
+    private fun deleteFolder() {
+        seed(); PastilleSettings.forContext(app).appStickersMode = false
+        compose.setContent { PastilleTheme(darkTheme = dark) { SnippetListScreen(repository = repository, onCreate = {}, onEdit = {}, onOpenSettings = {}) } }
+        wait("Running late")
+        compose.onAllNodesWithText("Travel")[0].performTouchInput { longClick() }
+        wait("Rename"); compose.onNodeWithText("Delete").performClick(); settle(); captureWindows("delete-folder")
+    }
+    private fun emptyBin(name: String) {
+        seed().values.take(3).forEach { runBlocking { repository.delete(it) } }
+        compose.setContent { PastilleTheme(darkTheme = dark) { BinScreen(repository, onBack = {}) } }
+        wait("Thanks!"); compose.onNodeWithContentDescription("More options").performClick()
+        wait("Empty bin"); compose.onNodeWithText("Empty bin").performClick(); settle(); captureWindows(name)
     }
     private fun reorder() {
         seed(); PastilleSettings.forContext(app).appStickersMode = false
@@ -630,6 +666,19 @@ class FoldersLight : RedesignRenders(false, "folders")
 class FoldersDark : RedesignRenders(true, "folders")
 @Config(fontScale = 2f) class FoldersHugeDark : RedesignRenders(true, "folders-huge")
 @Config(qualifiers = "w320dp-h640dp-xxhdpi") class FoldersNarrowDark : RedesignRenders(true, "folders-narrow")
+class OrganiseDark : RedesignRenders(true, "organise")
+class OrganiseLight : RedesignRenders(false, "organise")
+@Config(fontScale = 2f) class OrganiseHugeDark : RedesignRenders(true, "organise-huge")
+@Config(qualifiers = "w320dp-h640dp-xxhdpi") class OrganiseNarrowDark : RedesignRenders(true, "organise-narrow")
+class SyncPlaceDark : RedesignRenders(true, "sync-place")
+class SyncPlaceLight : RedesignRenders(false, "sync-place")
+@Config(fontScale = 2f) class SyncPlaceHugeDark : RedesignRenders(true, "sync-place-huge")
+@Config(qualifiers = "w320dp-h640dp-xxhdpi") class SyncPlaceNarrowDark : RedesignRenders(true, "sync-place-narrow")
+class DeleteFolderDark : RedesignRenders(true, "delete-folder")
+class DeleteFolderLight : RedesignRenders(false, "delete-folder")
+class EmptyBinDark : RedesignRenders(true, "empty-bin")
+class EmptyBinLight : RedesignRenders(false, "empty-bin")
+@Config(fontScale = 2f) class EmptyBinHugeDark : RedesignRenders(true, "empty-bin-huge")
 class ReorderDark : RedesignRenders(true, "reorder")
 class ReorderLight : RedesignRenders(false, "reorder")
 @Config(qualifiers = "w411dp-h860dp-xxhdpi") class ListWideDark : RedesignRenders(true, "list-wide")

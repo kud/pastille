@@ -127,6 +127,7 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
         "settings-full" -> settingsFull()
         "settings-style" -> settingsStyle()
         "settings-disabled" -> settingsDisabled()
+        "settings-last-tab" -> settingsLastTab()
         "settings-clear" -> settingsClear()
         "stickers" -> stickers()
         "keyboard" -> keyboard()
@@ -233,6 +234,12 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
         }
         compose.setContent { PastilleTheme(darkTheme = dark) { SettingsScreen(onBack = {}) } }
         settle(); compose.onNodeWithText("Share a backup").performScrollTo(); settle(); capture("settings-disabled")
+    }
+    /** Only Images left of the content tabs: its switch is locked on and says why. */
+    private fun settingsLastTab() {
+        PastilleSettings.forContext(app).apply { snippetsEnabled = false; stickersEnabled = false }
+        compose.setContent { PastilleTheme(darkTheme = dark) { SettingsScreen(onBack = {}) } }
+        settle(); compose.onNodeWithText("Clear after copying").performScrollTo(); settle(); capture("settings-last-tab")
     }
     private fun settingsClear() {
         compose.setContent { PastilleTheme(darkTheme = dark) { SettingsScreen(onBack = {}) } }
@@ -508,6 +515,8 @@ class SettingsStyleDark : RedesignRenders(true, "settings-style")
 class SettingsStyleLight : RedesignRenders(false, "settings-style")
 class SettingsDisabledDark : RedesignRenders(true, "settings-disabled")
 class SettingsDisabledLight : RedesignRenders(false, "settings-disabled")
+class SettingsLastTabDark : RedesignRenders(true, "settings-last-tab")
+class SettingsLastTabLight : RedesignRenders(false, "settings-last-tab")
 class SettingsClearDark : RedesignRenders(true, "settings-clear")
 class SettingsClearLight : RedesignRenders(false, "settings-clear")
 class ShareImageDark : RedesignRenders(true, "share-image")

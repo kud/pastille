@@ -105,7 +105,7 @@ internal fun AboutGroup() {
             detail = "Code from others that Pastille includes",
             icon = rememberVectorPainter(Icons.Rounded.Description),
             onClickLabel = "Open notices",
-                onClick = { showNotices = true },
+            onClick = { showNotices = true },
             trailing = { OpensChevron() },
         )
         if (hasCrashReport) {

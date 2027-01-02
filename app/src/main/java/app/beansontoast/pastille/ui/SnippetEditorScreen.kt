@@ -30,7 +30,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import android.widget.Toast
+import app.beansontoast.design.MessageKind
+import app.beansontoast.design.showMessage
 import app.beansontoast.pastille.share.shareSnippet
 import kotlinx.coroutines.delay
 import androidx.compose.material.icons.outlined.Delete
@@ -40,6 +41,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -83,6 +85,7 @@ fun SnippetEditorScreen(
     initialCategoryId: Long? = null,
 ) {
     val scope = rememberCoroutineScope()
+    val messages = remember { SnackbarHostState() }
     val activity = LocalContext.current as? Activity
     var ready by remember { mutableStateOf(snippetId == null) }
     var existing by remember { mutableStateOf<SnippetRecord?>(null) }
@@ -217,14 +220,13 @@ fun SnippetEditorScreen(
         snippetId == null && text.isBlank() -> "Not saved until it has text"
         else -> "Saving…"
     }
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .imePadding(),
-    ) {
+    val frame = Modifier
+        .fillMaxSize()
+        .background(MaterialTheme.colorScheme.surface)
+        .statusBarsPadding()
+        .navigationBarsPadding()
+        .imePadding()
+    Box(frame) { Column(Modifier.fillMaxSize()) {
         // Sacha: back on the left (it saves), delete and ⋮ on the right.
         Row(
             modifier = Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
@@ -253,7 +255,7 @@ fun SnippetEditorScreen(
                                 menuOpen = false
                                 val current = record.copy(title = title, text = text)
                                 if (!shareSnippet(context, current)) {
-                                    Toast.makeText(context, "That image is gone", Toast.LENGTH_SHORT).show()
+                                    scope.launch { messages.showMessage(IMAGE_GONE, MessageKind.PROBLEM) }
                                 }
                             },
                         )
@@ -393,6 +395,8 @@ fun SnippetEditorScreen(
                 .padding(horizontal = 24.dp, vertical = 14.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         )
+    }
+        PastilleMessages(messages, Modifier.align(Alignment.BottomCenter))
     }
     if (showCreateCategory) {
         CategoryNameDialog(

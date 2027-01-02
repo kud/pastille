@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import app.beansontoast.design.MessageKind
 import app.beansontoast.design.OpensChevron
 import app.beansontoast.design.SettingsGroup
 import app.beansontoast.design.SettingsRow
@@ -43,6 +44,7 @@ internal fun versionLabel(versionName: String, versionCode: Int, debug: Boolean)
 @Composable
 internal fun AboutGroup() {
     val context = LocalContext.current
+    val say = rememberSay()
     val version = versionLabel(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, BuildConfig.DEBUG)
     // Read again on resume: a crash leaves the app, so the report appears on the next visit.
     var hasCrashReport by remember { mutableStateOf(false) }
@@ -63,7 +65,7 @@ internal fun AboutGroup() {
                 copyOwnText(context, "Pastille $version")
                 // Android 13 and later confirm a copy themselves.
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                    Toast.makeText(context, "Version copied", Toast.LENGTH_SHORT).show()
+                    say("Version copied", MessageKind.DONE)
                 }
             },
         )
@@ -83,7 +85,7 @@ internal fun AboutGroup() {
                 try {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SOURCE_URL)))
                 } catch (_: ActivityNotFoundException) {
-                    Toast.makeText(context, "No app here can open links", Toast.LENGTH_SHORT).show()
+                    say(NO_BROWSER, MessageKind.PROBLEM)
                 }
             },
             trailing = {

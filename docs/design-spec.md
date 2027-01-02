@@ -1351,3 +1351,18 @@ Saturation (HSL) of the accent fills drops from 0.65–1.0 to 0.15–0.24; `prim
 - [x] **Colourblind check:** every selected state differs from its unselected one in lightness and in shape; no pair relies on a hue difference.
 - [x] **Brand untouched.** The launcher mark, its navy disc and the splash lockup (`ic_launcher_*`, `splash_*` in `colors.xml`) keep their colours: a saturated mark on a calm, near-neutral app is the usual relationship and nothing clashes. The keyboard (`KeyboardPalette`) has its own palettes and is unchanged.
 - Renders: `PASTILLE_RENDERS=<dir> ./gradlew :app:testGithubDebugUnitTest --tests 'app.beansontoast.pastille.redesign.List*' --tests 'app.beansontoast.pastille.redesign.Stickers*' --tests 'app.beansontoast.pastille.redesign.Settings*'`.
+
+## 26. tutti's settings controls (2027-01-02) — overrides the rows, switches and choices of §12 and §20, the segment square, and the two-half controls
+
+Erwann asked for tutti's settings components in Pastille: the cards, the switches and above all the segmented control. They live in a module of their own, `:design` (package `app.beansontoast.design`, Gamme's packaging), with no user-facing string and nothing of Pastille's, so the files can move to the shared kit unchanged. Pastille's palette and wording stay.
+
+- **Cards and rows** (`SettingsGroup`, `SettingsRow`): a 20 dp card with a hairline edge and 1 dp seams, a 20 dp glyph in a 24 dp slot, words at 56 dp, rows at least 60 dp tall. `ui/SettingsGroup.kt` is gone.
+- **Switches** (`SwitchRow`): the whole row is the one target, for a finger and for TalkBack; the switch only draws the state. A click haptic on every change.
+- **Short choices** (`OptionsRow`, `SegmentedControl`): a recessed track with a tinted pill on the chosen option, which also takes an edge, a check and a heavier label. Two to four options whose every label fits, measured in the language, width and font size on screen (`SegmentFit`); anything else opens `ChoiceSheet`. No label is ever cut (`LabelsTest`, English and French, 360 dp, fonts 0.85 to 2).
+- **Where each is used:** Height is two segmented rows; Clear after copying has five options, so a sheet instead of the dialog; Style and Switch back to stay open lists (`ChoiceOption`), the check at the text column and languages one step further in; Snippets | Stickers and the share sheet's Save as are `SegmentedControl`s that keep their glyphs, the check taking the chosen one's place.
+- **Show in the keyboard** is its own group of four switch rows instead of the 2×2 square (`ui/SegmentSquare.kt` is gone). The last content tab used to refuse with a bump; its row is now disabled and says "One of Snippets, Stickers and Images always stays on".
+- **Disabled always says why.** A row or option can only be disabled by passing its `reason`. Title and glyph fade to 0.6; the reason never does, and a switch wears Material's disabled colours once, not twice.
+- **Trouble is a mark and words, not red:** a failing sync leads its line with the warning glyph. Photo access leads its line with a check circle or an empty ring, or the warning glyph when only some photos are allowed.
+- **Contrast** (`ControlContrastTest`, both palettes): words at least 4.5:1 on every surface they sit on, marks at least 3:1.
+- Stored keys and values are unchanged (`SettingsValuesTest` presses every control on the real screen).
+- Renders: `PASTILLE_RENDERS=<dir> ./gradlew :app:testFdroidDebugUnitTest --tests 'app.beansontoast.pastille.redesign.Settings*' --tests 'app.beansontoast.pastille.redesign.ShareImage*' --tests 'app.beansontoast.pastille.redesign.List*'`.

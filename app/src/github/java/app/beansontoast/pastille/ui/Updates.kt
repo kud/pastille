@@ -3,7 +3,6 @@ package app.beansontoast.pastille.ui
 import android.content.ActivityNotFoundException
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,6 +17,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
+import app.beansontoast.design.SettingsRow
+import app.beansontoast.design.SwitchRow
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
@@ -35,11 +36,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.rounded.Science
-import androidx.compose.foundation.selection.toggleable
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.beansontoast.pastille.update.Channel
@@ -54,6 +52,7 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import app.beansontoast.pastille.update.PastilleSource
 
 /**
@@ -133,12 +132,10 @@ internal fun UpdateAboutRow() {
     }
 
     if (!updater.isAvailable) {
-        SettingsHairline()
         SettingsRow(
             title = "Updates",
-            subtitle = "The debug build doesn't update itself",
-            icon = Icons.Rounded.SystemUpdate,
-            modifier = Modifier.semantics(mergeDescendants = true) {},
+            detail = "The debug build doesn't update itself",
+            icon = rememberVectorPainter(Icons.Rounded.SystemUpdate),
         )
         return
     }
@@ -181,7 +178,6 @@ internal fun UpdateAboutRow() {
     }
     val available = state as? UpdateState.Available
 
-    SettingsHairline()
     UpdateRowContent(
         subtitle = subtitle,
         slot = slot,
@@ -189,18 +185,13 @@ internal fun UpdateAboutRow() {
         onLater = available?.takeIf { cue == UpdateCue.NOTICE }?.let { { updater.setAside(it.update.version) } },
         onReleases = failed?.takeIf { it.problem.offersReleasesPage }?.let { { openReleasesPage(context) } },
     )
-    SettingsHairline()
     val testBuilds = channel == Channel.DEV
-    SettingsRow(
+    SwitchRow(
         title = "Test builds",
-        subtitle = "Also offer the pre-release built from every change",
-        icon = Icons.Rounded.Science,
-        modifier = Modifier
-            .toggleable(value = testBuilds, role = Role.Switch) {
-                updater.setChannel(if (it) Channel.DEV else Channel.STABLE)
-            }
-            .semantics { stateDescription = if (testBuilds) "On" else "Off" },
-        trailing = { PastilleSwitch(checked = testBuilds) },
+        detail = "Also offer the pre-release built from every change",
+        icon = rememberVectorPainter(Icons.Rounded.Science),
+        checked = testBuilds,
+        onCheckedChange = { updater.setChannel(if (it) Channel.DEV else Channel.STABLE) },
     )
 }
 
@@ -214,15 +205,28 @@ internal fun UpdateRowContent(
     modifier: Modifier = Modifier,
     onReleases: (() -> Unit)? = null,
 ) {
-    Column(modifier) {
-        SettingsRow(
-            title = "Updates",
-            subtitle = subtitle,
-            subtitleMinLines = 2,
-            icon = Icons.Rounded.SystemUpdate,
-            // TalkBack says "Asking GitHub…", "Up to date", a failure, as they come.
-            modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-            trailing = {
+    SettingsRow(
+        title = "Updates",
+        detail = subtitle,
+        detailMinLines = 2,
+        icon = rememberVectorPainter(Icons.Rounded.SystemUpdate),
+        // TalkBack says "Asking GitHub…", "Up to date", a failure, as they come.
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        footer = {
+            if (slot == UpdateSlot.Reserved) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    if (onLater != null) TextButton(onClick = onLater) { Text("Later") }
+                    TextButton(onClick = onAction) { Text("Download") }
+                }
+            }
+            // A check GitHub didn't answer: the releases page, to look and download by hand (Erwann,
+            // 2026-11-15), marked as leaving the app like the Source code row.
+            if (onReleases != null) ReleasesButton(onReleases)
+        },
+        trailing = if (slot == UpdateSlot.Reserved) {
+            null
+        } else {
+            {
                 Box(Modifier.width(SlotWidth), contentAlignment = Alignment.Center) {
                     when (slot) {
                         is UpdateSlot.Action -> TextButton(onClick = onAction) { Text(slot.label, maxLines = 1) }
@@ -234,26 +238,9 @@ internal fun UpdateRowContent(
                         UpdateSlot.Reserved -> Unit
                     }
                 }
-            },
-        )
-        if (slot == UpdateSlot.Reserved) {
-            SettingsRowDetail(atText = true) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    if (onLater != null) TextButton(onClick = onLater) { Text("Later") }
-                    TextButton(onClick = onAction) { Text("Download") }
-                }
             }
-        }
-        // A check GitHub didn't answer: the releases page, to look and download by hand (Erwann,
-        // 2026-11-15), marked as leaving the app like the Source code row.
-        if (onReleases != null) {
-            SettingsRowDetail(atText = true) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    ReleasesButton(onReleases)
-                }
-            }
-        }
-    }
+        },
+    )
 }
 
 /** "What: try again", two lines at most beside the slot at 360dp (Iris, 2026-10-30). */

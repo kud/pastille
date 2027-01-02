@@ -54,6 +54,7 @@ import app.beansontoast.pastille.qr.SnippetQr
 import app.beansontoast.pastille.ime.PanelState
 import app.beansontoast.pastille.settings.KeyboardMode
 import app.beansontoast.pastille.settings.KeyboardStyle
+import app.beansontoast.pastille.share.ShareKind
 import app.beansontoast.pastille.share.ShareSheet
 import app.beansontoast.pastille.share.ShareStatus
 import app.beansontoast.pastille.share.ShareUiState
@@ -62,6 +63,7 @@ import app.beansontoast.pastille.data.PastilleDatabase
 import app.beansontoast.pastille.data.SnippetRepository
 import app.beansontoast.pastille.images.ImageStore
 import app.beansontoast.pastille.model.SnippetRecord
+import app.beansontoast.pastille.settings.BackupProblem
 import app.beansontoast.pastille.settings.PastilleSettings
 import app.beansontoast.pastille.ui.SettingsScreen
 import app.beansontoast.pastille.ui.SnippetEditorScreen
@@ -122,11 +124,17 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
         "settings-wide" -> settings(name = "settings-wide")
         "settings-height" -> settingsHeight("settings-height")
         "settings-height-wide" -> settingsHeight("settings-height-wide")
+        "settings-full" -> settingsFull()
+        "settings-style" -> settingsStyle()
+        "settings-disabled" -> settingsDisabled()
+        "settings-last-tab" -> settingsLastTab()
+        "settings-clear" -> settingsClear()
         "stickers" -> stickers()
         "keyboard" -> keyboard()
         "clipboard" -> keyboard(clipboard = true)
         "keyboard-settings" -> keyboard(settingsPanel = true)
         "share" -> share()
+        "share-image" -> shareImage()
         "qr" -> qr()
         "import" -> importOne()
         "import-backup" -> importBackup()
@@ -207,6 +215,35 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
         settle(); compose.onNodeWithText("Height").performClick(); settle(); capture(name)
         // The landscape row drives the preview: change it to see the preview turn sideways.
         compose.onAllNodesWithText("Tall")[1].performClick(); settle(); capture("$name-landscape")
+    }
+    /** The whole Settings screen in one image: a phone's width, as tall as its content. */
+    private fun settingsFull() {
+        compose.setContent { PastilleTheme(darkTheme = dark) { SettingsScreen(onBack = {}) } }
+        settle(); capture("settings-full")
+    }
+    private fun settingsStyle() {
+        compose.setContent { PastilleTheme(darkTheme = dark) { SettingsScreen(onBack = {}) } }
+        settle(); compose.onNodeWithText("Style").performClick(); settle(); capture("settings-style")
+    }
+    /** A sync that lost its file: a row that can't be used and says why, beside one that fixes it. */
+    private fun settingsDisabled() {
+        PastilleSettings.forContext(app).apply {
+            backupUri = "content://com.example.documents/document/1"
+            backupName = "pastille-backup.zip"
+            backupProblem = BackupProblem.Access
+        }
+        compose.setContent { PastilleTheme(darkTheme = dark) { SettingsScreen(onBack = {}) } }
+        settle(); compose.onNodeWithText("Share a backup").performScrollTo(); settle(); capture("settings-disabled")
+    }
+    /** Only Images left of the content tabs: its switch is locked on and says why. */
+    private fun settingsLastTab() {
+        PastilleSettings.forContext(app).apply { snippetsEnabled = false; stickersEnabled = false }
+        compose.setContent { PastilleTheme(darkTheme = dark) { SettingsScreen(onBack = {}) } }
+        settle(); compose.onNodeWithText("Clear after copying").performScrollTo(); settle(); capture("settings-last-tab")
+    }
+    private fun settingsClear() {
+        compose.setContent { PastilleTheme(darkTheme = dark) { SettingsScreen(onBack = {}) } }
+        settle(); compose.onNodeWithText("Clear after copying").performScrollTo().performClick(); settle(); captureWindows("settings-clear")
     }
     private fun stickers() {
         val dir = ImageStore.forContext(app).imagesDir().apply { mkdirs() }
@@ -329,6 +366,36 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
         }
         wait("Saved to Pastille"); captureWindows("share")
     }
+    /** One shared picture: the sheet's "Save as: Image / Sticker". The picture is an invented landscape. */
+    private fun shareImage() {
+        val file = "shared-0.png"
+        val picture = Bitmap.createBitmap(480, 320, Bitmap.Config.ARGB_8888).also {
+            val c = Canvas(it); val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            c.drawColor(0xFF9CC4E4.toInt())
+            p.color = 0xFFF2D27A.toInt(); c.drawCircle(360f, 90f, 40f, p)
+            p.color = 0xFF5E8C61.toInt(); c.drawCircle(120f, 420f, 230f, p)
+            p.color = 0xFF3F6B4A.toInt(); c.drawCircle(380f, 480f, 250f, p)
+        }
+        writePng(picture, File(ImageStore.forContext(app).imagesDir().apply { mkdirs() }, file))
+        ImageStore.forContext(app).loadThumbnail(file, 512)
+        val state = ShareUiState(
+            saving = false,
+            status = ShareStatus.entries.first { it.name == "SAVED" },
+            kind = ShareKind.SINGLE_IMAGE,
+            imageFiles = listOf(file),
+            imageTitles = listOf("Hills"),
+            totalImages = 1,
+            savedCount = 1,
+            canUndo = true,
+        )
+        compose.setContent {
+            PastilleTheme(darkTheme = dark) {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFF7A8794)))
+                ShareSheet(state, emptyList(), {}, {}, {}, {}, {}, {})
+            }
+        }
+        wait("Save as"); captureWindows("share-image")
+    }
     private fun qr() {
         val code = SnippetQr.encode("Network: Cottage-Guest · Password: blue-heron-42")!!
         compose.setContent { PastilleTheme(darkTheme = dark) { QrScreen(title = "Wi-Fi at the cottage", code = code, onClose = {}) } }
@@ -442,6 +509,18 @@ class SettingsHeightDark : RedesignRenders(true, "settings-height")
 class SettingsHeightLight : RedesignRenders(false, "settings-height")
 @Config(qualifiers = "w411dp-h860dp-xxhdpi") class SettingsHeightWideDark : RedesignRenders(true, "settings-height-wide")
 @Config(qualifiers = "w411dp-h860dp-xxhdpi") class SettingsHeightWideLight : RedesignRenders(false, "settings-height-wide")
+@Config(qualifiers = "w360dp-h2300dp-xhdpi") class SettingsFullDark : RedesignRenders(true, "settings-full")
+@Config(qualifiers = "w360dp-h2300dp-xhdpi") class SettingsFullLight : RedesignRenders(false, "settings-full")
+class SettingsStyleDark : RedesignRenders(true, "settings-style")
+class SettingsStyleLight : RedesignRenders(false, "settings-style")
+class SettingsDisabledDark : RedesignRenders(true, "settings-disabled")
+class SettingsDisabledLight : RedesignRenders(false, "settings-disabled")
+class SettingsLastTabDark : RedesignRenders(true, "settings-last-tab")
+class SettingsLastTabLight : RedesignRenders(false, "settings-last-tab")
+class SettingsClearDark : RedesignRenders(true, "settings-clear")
+class SettingsClearLight : RedesignRenders(false, "settings-clear")
+class ShareImageDark : RedesignRenders(true, "share-image")
+class ShareImageLight : RedesignRenders(false, "share-image")
 class StickersDark : RedesignRenders(true, "stickers")
 class StickersLight : RedesignRenders(false, "stickers")
 class Icon : RedesignRenders(true, "icon")

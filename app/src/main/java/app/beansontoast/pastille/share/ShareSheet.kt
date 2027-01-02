@@ -55,12 +55,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOff
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
+import app.beansontoast.design.Choice
+import app.beansontoast.design.SegmentedControl
 import app.beansontoast.pastille.R
 import app.beansontoast.pastille.ui.FolderChip
 import app.beansontoast.pastille.images.ImageThumbnail
@@ -147,9 +147,9 @@ fun ShareSheet(
                 Spacer(modifier = Modifier.height(16.dp))
                 SaveAsRow(
                     sticker = state.saveAsSticker,
-                    enabled = !state.saving && !removed,
+                    // The sheet's header shows the same word.
+                    reason = if (state.saving) "Saving…" else if (removed) "Removed" else null,
                     onSelect = onSelectSaveAs,
-                    modifier = Modifier.graphicsLayer { alpha = if (removed) 0.38f else 1f },
                 )
             }
             // Stickers have no folder.
@@ -420,37 +420,25 @@ private fun MultiImagePreview(state: ShareUiState) {
     }
 }
 
-// "Save as: Image / Sticker", single-select, remembered for the next share. The list's two-half
-// control (§20): the selected half carries a check, so the state is a shape too.
-@OptIn(ExperimentalMaterial3Api::class)
+// "Save as: Image / Sticker", single-select, remembered for the next share.
 @Composable
-private fun SaveAsRow(sticker: Boolean, enabled: Boolean, onSelect: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth()) {
+private fun SaveAsRow(sticker: Boolean, reason: String?, onSelect: (Boolean) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
         Text(
             text = "Save as",
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 8.dp).semantics { heading() },
         )
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            listOf(false to "Image", true to "Sticker").forEachIndexed { index, (value, label) ->
-                SegmentedButton(
-                    selected = sticker == value,
-                    onClick = { onSelect(value) },
-                    enabled = enabled,
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = 2),
-                    icon = {
-                        SegmentedButtonDefaults.Icon(active = sticker == value) {
-                            Icon(
-                                if (value) Icons.Rounded.EmojiEmotions else Icons.Rounded.Image,
-                                contentDescription = null,
-                                modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
-                            )
-                        }
-                    },
-                    label = { Text(label) },
-                )
-            }
-        }
+        SegmentedControl(
+            label = "Save as",
+            options = listOf(
+                Choice(false, "Image", icon = rememberVectorPainter(Icons.Rounded.Image)),
+                Choice(true, "Sticker", icon = rememberVectorPainter(Icons.Rounded.EmojiEmotions)),
+            ),
+            selected = sticker,
+            onSelect = onSelect,
+            reason = reason,
+        )
     }
 }

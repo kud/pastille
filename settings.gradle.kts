@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "pastille"
 include(":app")
+include(":design")

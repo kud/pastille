@@ -1,11 +1,5 @@
 package app.beansontoast.pastille.ui
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -18,21 +12,19 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -44,8 +36,6 @@ import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.Dashboard
-import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.Height
 import androidx.compose.material.icons.rounded.History
@@ -63,7 +53,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -81,25 +70,34 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.beansontoast.design.Choice
+import app.beansontoast.design.ChoiceOption
+import app.beansontoast.design.ChoiceRow
+import app.beansontoast.design.ChoiceStep
+import app.beansontoast.design.LocalRowSurface
+import app.beansontoast.design.OpensChevron
+import app.beansontoast.design.OptionsRow
+import app.beansontoast.design.SettingsGroup
+import app.beansontoast.design.SettingsRow
+import app.beansontoast.design.SettingsTextInset
+import app.beansontoast.design.SwitchRow
 import app.beansontoast.pastille.PastilleApplication
 import app.beansontoast.pastille.backup.AutoBackup
 import app.beansontoast.pastille.backup.BackupArchive
@@ -171,14 +169,14 @@ fun SettingsScreen(onBack: () -> Unit) {
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(top = 12.dp, bottom = padding.calculateBottomPadding() + 24.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                    .padding(bottom = padding.calculateBottomPadding() + 24.dp),
             ) {
                 when (shown) {
                     SettingsPage.Style -> StylePage(settings)
                     SettingsPage.Height -> HeightPage(settings)
                     SettingsPage.Main -> {
                         KeyboardGroup(settings, onOpen = { page = it })
+                        TabsGroup(settings)
                         ClipboardGroup(settings)
                         PhotosGroup(settings)
                         BackupGroup(settings)
@@ -198,15 +196,17 @@ private val TapToChooseProblems = setOf(
     BackupProblem.CantOverwrite,
 )
 
-internal const val CLIPBOARD_NOTE = "Clipboard: 10 clips, 1 hour, no passwords"
+internal const val CLIPBOARD_NOTE = "10 clips, 1 hour, no passwords"
+internal const val LAST_TAB_REASON = "One of Snippets, Stickers and Images always stays on"
+internal const val BUSY_REASON = "Working on it…"
 
 private enum class SettingsPage(val title: String) { Main("Settings"), Style("Style"), Height("Height") }
 
 @Composable
 private fun StylePage(settings: PastilleSettings) {
     var selectedStyle by remember { mutableStateOf(settings.keyboardStyle) }
-    SettingsGroup(title = null) {
-        SettingsRowDetail(modifier = Modifier.padding(top = 16.dp)) {
+    SettingsGroup(title = null, modifier = Modifier.padding(top = 8.dp)) {
+        GroupPanel {
             Crossfade(targetState = selectedStyle, animationSpec = tween(150)) { style ->
                 KeyboardStylePreview(style = style, modifier = Modifier.fillMaxWidth())
             }
@@ -229,8 +229,8 @@ private fun HeightPage(settings: PastilleSettings) {
     var panelPortrait by remember { mutableStateOf(settings.panelHeightPortrait) }
     var panelLandscape by remember { mutableStateOf(settings.panelHeightLandscape) }
     var previewLandscape by remember { mutableStateOf(false) }
-    SettingsGroup(title = null) {
-        SettingsRowDetail(modifier = Modifier.padding(top = 16.dp)) {
+    SettingsGroup(title = null, modifier = Modifier.padding(top = 8.dp)) {
+        GroupPanel {
             // One preview, following the orientation last changed, and saying in words which it shows.
             KeyboardHeightPreview(
                 style = settings.keyboardStyle,
@@ -243,28 +243,38 @@ private fun HeightPage(settings: PastilleSettings) {
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
-            )
-            HeightRow(
-                label = "Portrait",
-                selected = panelPortrait,
-                onSelect = { height ->
-                    panelPortrait = height
-                    settings.panelHeightPortrait = height
-                    previewLandscape = false
-                },
-            )
-            HeightRow(
-                label = "Landscape",
-                selected = panelLandscape,
-                onSelect = { height ->
-                    panelLandscape = height
-                    settings.panelHeightLandscape = height
-                    previewLandscape = true
-                },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
         }
+        OptionsRow(
+            title = "Portrait",
+            options = HeightChoices,
+            selected = panelPortrait,
+            onSelect = { height ->
+                panelPortrait = height
+                settings.panelHeightPortrait = height
+                previewLandscape = false
+            },
+        )
+        OptionsRow(
+            title = "Landscape",
+            options = HeightChoices,
+            selected = panelLandscape,
+            onSelect = { height ->
+                panelLandscape = height
+                settings.panelHeightLandscape = height
+                previewLandscape = true
+            },
+        )
     }
+}
+
+private val HeightChoices = PanelHeight.entries.map { Choice(it, it.label) }
+
+/** Anything in a group that isn't a row (a preview, a button): on the card's own surface, at its full width. */
+@Composable
+private fun GroupPanel(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().background(LocalRowSurface.current).padding(16.dp), content = content)
 }
 
 @Composable
@@ -272,116 +282,83 @@ private fun KeyboardGroup(settings: PastilleSettings, onOpen: (SettingsPage) -> 
     var selectedStyle by remember { mutableStateOf(settings.keyboardStyle) }
     var panelPortrait by remember { mutableStateOf(settings.panelHeightPortrait) }
     var panelLandscape by remember { mutableStateOf(settings.panelHeightLandscape) }
-    var enabledModes by remember { mutableStateOf(settings.enabledModes()) }
     var returnAfterSnippet by remember { mutableStateOf(settings.returnAfterSnippet) }
-    val context = LocalContext.current
     SettingsGroup(title = "Keyboard") {
         SettingsRow(
             title = "Style",
-            subtitle = selectedStyle.label,
-            icon = Icons.Rounded.Palette,
-            modifier = Modifier.clickable(role = Role.Button, onClick = { onOpen(SettingsPage.Style) }),
-            trailing = { SettingsChevron() },
+            detail = selectedStyle.label,
+            icon = rememberVectorPainter(Icons.Rounded.Palette),
+            onClick = { onOpen(SettingsPage.Style) },
+            trailing = { OpensChevron() },
         )
-        SettingsHairline()
         SettingsRow(
             title = "Height",
-            subtitle = if (panelPortrait == panelLandscape) panelPortrait.label
+            detail = if (panelPortrait == panelLandscape) panelPortrait.label
             else "${panelPortrait.label} upright · ${panelLandscape.label} sideways",
-            icon = Icons.Rounded.Height,
-            modifier = Modifier.clickable(role = Role.Button, onClick = { onOpen(SettingsPage.Height) }),
-            trailing = { SettingsChevron() },
+            icon = rememberVectorPainter(Icons.Rounded.Height),
+            onClick = { onOpen(SettingsPage.Height) },
+            trailing = { OpensChevron() },
         )
-        SettingsHairline()
-        SettingsRow(
-            title = "Show in the keyboard",
-            subtitle = "One of Snippets, Stickers and Images always stays on",
-            icon = Icons.Rounded.Dashboard,
-        )
-        SettingsRowDetail(atText = true) {
-            ModesRow(
-                enabled = enabledModes,
-                onChange = { mode, on ->
-                    settings.setModeEnabled(mode, on)
-                    // Off means nothing kept: clips are memory only, so clearing them is all there is to delete.
-                    if (mode == KeyboardMode.Clipboard && !on) {
-                        (context.applicationContext as? app.beansontoast.pastille.PastilleApplication)?.recentClipboard?.clear()
-                    }
-                    enabledModes = settings.enabledModes()
-                },
-            )
-            // The note explains the Clipboard chip, so it sits on one line under the chips (Gamme spec §4).
-            Text(
-                text = CLIPBOARD_NOTE,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
-        SettingsHairline()
-        ToggleRow(
+        SwitchRow(
             title = "Return after a snippet",
-            subtitle = "Switch back to the keyboard you were using",
-            icon = Icons.AutoMirrored.Rounded.KeyboardReturn,
+            detail = "Switch back to the keyboard you were using",
+            icon = rememberVectorPainter(Icons.AutoMirrored.Rounded.KeyboardReturn),
             checked = returnAfterSnippet,
-            onChange = {
+            onCheckedChange = {
                 returnAfterSnippet = it
                 settings.returnAfterSnippet = it
             },
         )
-        SettingsHairline()
         ReturnKeyboardRow(settings)
+    }
+}
+
+/** The keyboard's tabs, one switch each. The last content tab can't go, and its row says so. */
+@Composable
+private fun TabsGroup(settings: PastilleSettings) {
+    var enabledModes by remember { mutableStateOf(settings.enabledModes()) }
+    val context = LocalContext.current
+    SettingsGroup(title = "Show in the keyboard") {
+        KeyboardMode.entries.forEach { mode ->
+            val on = mode in enabledModes
+            SwitchRow(
+                title = mode.label,
+                detail = if (mode == KeyboardMode.Clipboard) CLIPBOARD_NOTE else null,
+                icon = rememberVectorPainter(modeIcon(mode)),
+                checked = on,
+                reason = if (on && !canSwitchOff(mode, enabledModes)) LAST_TAB_REASON else null,
+                onCheckedChange = { want ->
+                    settings.setModeEnabled(mode, want)
+                    // Off means nothing kept: clips are memory only, so clearing them is all there is to delete.
+                    if (mode == KeyboardMode.Clipboard && !want) {
+                        (context.applicationContext as? PastilleApplication)?.recentClipboard?.clear()
+                    }
+                    enabledModes = settings.enabledModes()
+                },
+            )
+        }
     }
 }
 
 @Composable
 private fun ClipboardGroup(settings: PastilleSettings) {
     var delay by remember { mutableStateOf(settings.clipboardClearDelay) }
-    var open by remember { mutableStateOf(false) }
     SettingsGroup(title = "Clipboard") {
-        SettingsRow(
+        ChoiceRow(
             title = "Clear after copying",
-            subtitle = delay.label,
-            icon = Icons.Rounded.ContentPaste,
-            modifier = Modifier.clickable { open = true },
-            trailing = { SettingsChevron() },
-        )
-    }
-    if (open) {
-        AlertDialog(
-            onDismissRequest = { open = false },
-            title = { Text("Clear clipboard after copying") },
-            text = {
-                Column(Modifier.selectableGroup()) {
-                    Text(
-                        text = "Only clears when Pastille can confirm the clipboard still holds its own copy.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 8.dp),
-                    )
-                    ClipboardClearDelay.entries.forEach { choice ->
-                        StyleRow(
-                            headline = choice.label,
-                            supporting = null,
-                            selected = choice == delay,
-                            enabled = true,
-                            onClick = {
-                                delay = choice
-                                settings.clipboardClearDelay = choice
-                                open = false
-                            },
-                        )
-                    }
-                }
+            options = ClearDelayChoices,
+            selected = delay,
+            onSelect = {
+                delay = it
+                settings.clipboardClearDelay = it
             },
-            confirmButton = {
-                TextButton(onClick = { open = false }) { Text("Cancel") }
-            },
+            icon = rememberVectorPainter(Icons.Rounded.ContentPaste),
+            note = "Only clears when Pastille can confirm the clipboard still holds its own copy.",
         )
     }
 }
+
+private val ClearDelayChoices = ClipboardClearDelay.entries.map { Choice(it, it.label) }
 
 @Composable
 private fun PhotosGroup(settings: PastilleSettings) {
@@ -391,13 +368,12 @@ private fun PhotosGroup(settings: PastilleSettings) {
     val imagesShown = remember(version) { settings.imagesEnabled }
     SettingsGroup(title = "Photos") {
         PhotoAccessRow(imagesShown)
-        SettingsHairline()
-        ToggleRow(
+        SwitchRow(
             title = "Return after an image",
-            subtitle = "Leave it off to paste several images in a row",
-            icon = Icons.Rounded.Image,
+            detail = "Leave it off to paste several images in a row",
+            icon = rememberVectorPainter(Icons.Rounded.Image),
             checked = returnAfterImage,
-            onChange = {
+            onCheckedChange = {
                 returnAfterImage = it
                 settings.returnAfterImage = it
             },
@@ -416,86 +392,20 @@ private val KeyboardStyle.label: String
 @Composable
 private fun StyleOptions(selected: KeyboardStyle, onSelect: (KeyboardStyle) -> Unit) {
     val materialYouSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    Column(Modifier.selectableGroup()) {
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
         KeyboardStyle.entries.forEach { style ->
-            val enabled = style != KeyboardStyle.MaterialYou || materialYouSupported
-            val supporting = when (style) {
-                KeyboardStyle.Auto -> "Gboard's default for this Android version"
-                KeyboardStyle.MaterialYou -> if (materialYouSupported) "Your wallpaper's colours" else "Needs Android 12 or later"
-                else -> null
-            }
-            StyleRow(
-                headline = style.label,
-                supporting = supporting,
+            ChoiceOption(
+                label = style.label,
+                detail = when (style) {
+                    KeyboardStyle.Auto -> "Gboard's default for this Android version"
+                    KeyboardStyle.MaterialYou -> "Your wallpaper's colours"
+                    else -> null
+                },
+                reason = if (style == KeyboardStyle.MaterialYou && !materialYouSupported) "Needs Android 12 or later" else null,
                 selected = selected == style,
-                enabled = enabled,
                 onClick = { onSelect(style) },
             )
         }
-    }
-}
-
-@Composable
-private fun StyleRow(
-    headline: String,
-    supporting: String?,
-    selected: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    SettingsRow(
-        title = headline,
-        subtitle = supporting,
-        enabled = enabled,
-        leading = { RadioButton(selected = selected, onClick = null, enabled = enabled) },
-        modifier = Modifier.selectable(
-            selected = selected,
-            enabled = enabled,
-            role = Role.RadioButton,
-            onClick = onClick,
-        ),
-    )
-}
-
-// Four heights don't breathe as one segmented row at 360dp, so they are chips that wrap, with no
-// per-option glyph: the selected chip's check and heavier label are enough, and its width never
-// changes (Gamme spec §4, from Erwann's review of this page, 2026-10-28).
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun HeightRow(
-    label: String,
-    selected: PanelHeight,
-    onSelect: (PanelHeight) -> Unit,
-) {
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() },
-    )
-    // The same segment square as Show in the keyboard, one choice: each glyph is a phone with the
-    // panel's share of it filled, so the four heights differ by shape before the label is read.
-    SegmentSquare(
-        segments = PanelHeight.entries.map { height ->
-            Segment(height, height.label) { HeightGlyph(height) }
-        },
-        isOn = { it == selected },
-        onPress = onSelect,
-    )
-}
-
-@Composable
-private fun HeightGlyph(height: PanelHeight) {
-    val ink = LocalContentColor.current
-    // Spread wider than the real 272–432dp, so four steps read as four at 24dp.
-    val share = 0.3f + 0.55f * height.ordinal / (PanelHeight.entries.size - 1)
-    Canvas(Modifier.size(width = 16.dp, height = 24.dp)) {
-        val stroke = 1.5.dp.toPx()
-        val radius = CornerRadius(3.dp.toPx())
-        drawRoundRect(ink, topLeft = Offset(stroke / 2, stroke / 2), size = Size(size.width - stroke, size.height - stroke), cornerRadius = radius, style = Stroke(stroke))
-        val inset = stroke * 2
-        val panel = (size.height - inset * 2) * share
-        drawRoundRect(ink, topLeft = Offset(inset, size.height - inset - panel), size = Size(size.width - inset * 2, panel), cornerRadius = CornerRadius(1.5.dp.toPx()))
     }
 }
 
@@ -528,9 +438,11 @@ private fun PhotoAccessRow(imagesShown: Boolean) {
     }
     SettingsRow(
         title = "Photo access",
-        subtitle = if (imagesShown) status else "Only used by the Images tab, which is hidden.",
-        icon = Icons.Rounded.PhotoLibrary,
-        modifier = Modifier.clickable {
+        detail = if (imagesShown) status else "Only used by the Images tab, which is hidden.",
+        notice = status.takeIf { imagesShown && partialOnly },
+        mark = granted.takeIf { imagesShown },
+        icon = rememberVectorPainter(Icons.Rounded.PhotoLibrary),
+        onClick = {
             when (photoAccessAction(granted, partialOnly, answered)) {
                 PhotoAccessAction.Ask -> launcher.launch(photoPermission())
                 PhotoAccessAction.OpenSystemSettings -> context.startActivity(
@@ -538,7 +450,7 @@ private fun PhotoAccessRow(imagesShown: Boolean) {
                 )
             }
         },
-        trailing = { SettingsChevron() },
+        trailing = { OpensChevron() },
     )
 }
 
@@ -548,42 +460,6 @@ internal fun photoPermission(): String =
     } else {
         Manifest.permission.READ_EXTERNAL_STORAGE
     }
-
-@Composable
-private fun ToggleRow(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    SettingsRow(
-        title = title,
-        subtitle = subtitle,
-        icon = icon,
-        modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
-        trailing = { PastilleSwitch(checked = checked) },
-    )
-}
-
-// Each cell carries its keyboard tab's glyph; on adds the fill, a heavier label and a check badge,
-// so the state is a shape as well as a colour. The last content tab refuses to go, with a bump.
-@Composable
-private fun ModesRow(
-    enabled: Set<KeyboardMode>,
-    onChange: (KeyboardMode, Boolean) -> Unit,
-) {
-    // The 2×2 segment square (Erwann, 2026-10-28): four tabs, four cells, several on.
-    SegmentSquare(
-        segments = KeyboardMode.entries.map { mode ->
-            Segment(mode, mode.label) { Icon(modeIcon(mode), contentDescription = null) }
-        },
-        isOn = { it in enabled },
-        onPress = { mode -> onChange(mode, mode !in enabled) },
-        multi = true,
-        refuse = { mode -> mode in enabled && !canSwitchOff(mode, enabled) },
-    )
-}
 
 @Composable
 private fun ReturnKeyboardRow(settings: PastilleSettings) {
@@ -598,44 +474,48 @@ private fun ReturnKeyboardRow(settings: PastilleSettings) {
     }
     var chosen by remember { mutableStateOf(settings.returnKeyboardId to settings.returnKeyboardSubtype) }
     val choices = returnKeyboardChoices(chosen.first, chosen.second, enabled, installed)
-    SettingsRow(
-        title = "Switch back to",
-        subtitle = "After a snippet or image goes in",
-        icon = Icons.Rounded.Keyboard,
-    )
-    // The radios start at the text column, under the row's title, never in its glyph column.
-    Column(Modifier.selectableGroup().padding(bottom = 6.dp)) {
-        choices.forEach { choice ->
-            // A language row nests under its keyboard and shows its name alone; the keyboard it
-            // belongs to is the row above, and TalkBack still hears it ("French, FR · Gboard").
-            val language = choice.subtype != null
-            SettingsChoiceRow(
-                title = choice.label,
-                subtitle = if (language) null else choice.note,
-                selected = choice.selected,
-                enabled = choice.available,
-                nested = language,
-                modifier = if (language && choice.note != null) {
-                    Modifier.semantics(mergeDescendants = true) { contentDescription = "${choice.label}, ${choice.note}" }
-                } else {
-                    Modifier
-                },
-                onClick = {
-                    chosen = choice.value to choice.subtype
-                    settings.setReturnKeyboard(choice.value, choice.subtype)
-                },
-            )
+    // One surface with no seams: the row, its choices and the way to get more are one setting.
+    Column(Modifier.background(LocalRowSurface.current)) {
+        SettingsRow(
+            title = "Switch back to",
+            detail = "After a snippet or image goes in",
+            icon = rememberVectorPainter(Icons.Rounded.Keyboard),
+        )
+        // The checks start at the text column, under the row's title, never in its glyph column.
+        Column(Modifier.selectableGroup()) {
+            choices.forEach { choice ->
+                // A language row nests under its keyboard and shows its name alone; the keyboard it
+                // belongs to is the row above, and TalkBack still hears it ("French, FR · Gboard").
+                val language = choice.subtype != null
+                ChoiceOption(
+                    label = choice.label,
+                    detail = if (language) null else choice.note,
+                    reason = if (choice.available) null else choice.note,
+                    selected = choice.selected,
+                    indent = ReturnIndent + if (language) ChoiceStep else 0.dp,
+                    modifier = if (language && choice.note != null) {
+                        Modifier.semantics { contentDescription = "${choice.label}, ${choice.note}" }
+                    } else {
+                        Modifier
+                    },
+                    onClick = {
+                        chosen = choice.value to choice.subtype
+                        settings.setReturnKeyboard(choice.value, choice.subtype)
+                    },
+                )
+            }
         }
-    }
-    if (choices.any { !it.available }) {
-        SettingsRowDetail(atText = true) {
+        if (choices.any { !it.available }) {
             TextButton(
                 onClick = { context.startActivity(Intent(AndroidSettings.ACTION_INPUT_METHOD_SETTINGS)) },
-                modifier = Modifier.align(Alignment.End),
+                modifier = Modifier.align(Alignment.End).padding(end = 8.dp, bottom = 8.dp),
             ) { Text("Enable keyboards") }
         }
     }
 }
+
+/** From the card's padding to the text column of a row with a glyph. */
+private val ReturnIndent = SettingsTextInset - 16.dp
 
 @Composable
 private fun BackupGroup(settings: PastilleSettings) {
@@ -732,28 +612,25 @@ private fun BackupGroup(settings: PastilleSettings) {
         // A problem whose message says "Tap to choose…" lives on the row that does that, never on the
         // switch, where a tap would turn syncing off instead.
         val actionable = on && problem in TapToChooseProblems
-        SettingsRow(
+        SwitchRow(
             title = "Sync automatically",
-            subtitle = when {
-                !on -> "Off"
+            detail = if (on) status else "Off",
+            notice = when {
+                !on || problem == null -> null
                 actionable -> "$place · Not syncing"
                 else -> status
             },
-            icon = if (on && problem != null) Icons.Rounded.ErrorOutline else Icons.Rounded.Sync,
-            destructive = on && problem != null,
-            modifier = Modifier.toggleable(value = on, enabled = !busy, role = Role.Switch) { want ->
-                if (want) placeChoice = true else autoBackup.stop()
-            },
-            trailing = { PastilleSwitch(checked = on) },
+            icon = rememberVectorPainter(Icons.Rounded.Sync),
+            checked = on,
+            reason = if (busy) BUSY_REASON else null,
+            onCheckedChange = { want -> if (want) placeChoice = true else autoBackup.stop() },
         )
-        SettingsHairline()
         if (uri != null) {
             SettingsRow(
                 title = "Sync now",
-                icon = Icons.Rounded.Refresh,
-                enabled = !busy,
-                unavailable = if (busy) "Working on it…" else null,
-                modifier = Modifier.clickable(enabled = !busy) {
+                icon = rememberVectorPainter(Icons.Rounded.Refresh),
+                reason = if (busy) BUSY_REASON else null,
+                onClick = {
                     scope.launch {
                         busy = true
                         val outcome = autoBackup.backUp(force = false)
@@ -762,18 +639,16 @@ private fun BackupGroup(settings: PastilleSettings) {
                     }
                 },
             )
-            SettingsHairline()
             SettingsRow(
                 title = "Restore from the synced file",
-                subtitle = "Adds what isn't already in Pastille",
-                icon = Icons.Rounded.Restore,
-                enabled = !busy && problem != BackupProblem.Access,
-                unavailable = when {
-                    busy -> "Working on it…"
+                detail = "Adds what isn't already in Pastille",
+                icon = rememberVectorPainter(Icons.Rounded.Restore),
+                reason = when {
+                    busy -> BUSY_REASON
                     problem == BackupProblem.Access -> "Pastille lost access to this file"
                     else -> null
                 },
-                modifier = Modifier.clickable(enabled = !busy && problem != BackupProblem.Access) {
+                onClick = {
                     scope.launch {
                         val file = runCatching { BackupFiles.copyIn(context, Uri.parse(uri)) }.getOrNull()
                         val counts = file?.let { runCatching { BackupFiles.peek(it) }.getOrNull() }
@@ -788,44 +663,35 @@ private fun BackupGroup(settings: PastilleSettings) {
                     }
                 },
             )
-            SettingsHairline()
             val duplicates = if (inFolder) duplicatesNote(matches, picked) else null
             SettingsRow(
                 title = "Change where it syncs",
-                subtitle = when {
-                    actionable -> status
-                    duplicates != null -> duplicates
-                    else -> "Another file or folder, or fix access to this one"
-                },
-                icon = if (actionable || duplicates != null) Icons.Rounded.ErrorOutline else Icons.Rounded.Backup,
-                destructive = actionable,
-                enabled = !busy,
-                unavailable = if (busy) "Working on it…" else null,
-                modifier = Modifier.clickable(enabled = !busy) { placeChoice = true },
-                trailing = { SettingsChevron() },
+                detail = "Another file or folder, or fix access to this one",
+                notice = if (actionable) status else duplicates,
+                icon = rememberVectorPainter(Icons.Rounded.Backup),
+                reason = if (busy) BUSY_REASON else null,
+                onClick = { placeChoice = true },
+                trailing = { OpensChevron() },
             )
         }
-        SettingsHairline()
         SettingsRow(
             title = "Import a backup",
-            subtitle = "Adds what isn't already in Pastille",
-            icon = Icons.Rounded.FileDownload,
+            detail = "Adds what isn't already in Pastille",
+            icon = rememberVectorPainter(Icons.Rounded.FileDownload),
             // Any type: Drive and file managers label zips and old JSON exports inconsistently.
-            modifier = Modifier.clickable { importOnce.launch(arrayOf("*/*")) },
-            trailing = { SettingsChevron() },
+            onClick = { importOnce.launch(arrayOf("*/*")) },
+            trailing = { OpensChevron() },
         )
-        SettingsHairline()
         SettingsRow(
             title = "Export a backup",
-            icon = Icons.Rounded.FileUpload,
-            modifier = Modifier.clickable { exportOnce.launch(BackupArchive.SUGGESTED_NAME) },
-            trailing = { SettingsChevron() },
+            icon = rememberVectorPainter(Icons.Rounded.FileUpload),
+            onClick = { exportOnce.launch(BackupArchive.SUGGESTED_NAME) },
+            trailing = { OpensChevron() },
         )
-        SettingsHairline()
         SettingsRow(
             title = "Share a backup",
-            icon = Icons.Rounded.Share,
-            modifier = Modifier.clickable {
+            icon = rememberVectorPainter(Icons.Rounded.Share),
+            onClick = {
                 scope.launch {
                     runCatching { BackupFiles.buildForSharing(context).first }
                         .onSuccess { app.beansontoast.pastille.share.shareBackup(context, it) }
@@ -838,13 +704,13 @@ private fun BackupGroup(settings: PastilleSettings) {
         text = SYNC_NOTE,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 32.dp),
+        modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 12.dp),
     )
     Text(
         text = PRIVACY_NOTE,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 32.dp),
+        modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 12.dp),
     )
     if (placeChoice) {
         SyncPlaceDialog(

@@ -18,7 +18,7 @@ founding rule was "no `INTERNET` permission". F-Droid would also flag a self-upd
 |---|---|---|
 | Who gets it | GitHub Releases, `pastille-X.Y.Z.apk` | F-Droid, `pastille-X.Y.Z-fdroid.apk` (`Binaries`) |
 | Permissions added | `INTERNET`, `REQUEST_INSTALL_PACKAGES` (`src/github/AndroidManifest.xml`) | none |
-| Updater code | `src/github/java/app/pastille/update/` | none compiled in; `src/fdroid/.../ui/Updates.kt` draws nothing |
+| Updater code | `src/github/java/app/beansontoast/pastille/update/` | none compiled in; `src/fdroid/.../ui/Updates.kt` draws nothing |
 | applicationId, key | `app.beansontoast.pastille`, Pastille's key | the same |
 
 - **Same applicationId and key for both.** Erwann's current install (0.1.5, which predates flavours) is

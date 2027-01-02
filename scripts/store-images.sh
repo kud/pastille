@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 # Regenerates the F-Droid store images and the README icons from the real composables on invented data
-# (app/src/test/java/app/pastille/redesign/RedesignRenders.kt, light theme, 1080x2340):
+# (app/src/test/java/app/beansontoast/pastille/redesign/RedesignRenders.kt, light theme, 1080x2340):
 #   fastlane/metadata/android/en-US/images/phoneScreenshots/1..6-*.png
 #   fastlane/metadata/android/en-US/images/icon.png (512px)
 #   assets/icon.png and assets/icon-monochrome.png (1024px)
@@ -12,10 +12,10 @@ renders="$(mktemp -d)"
 trap 'rm -rf "$renders"' EXIT
 shots=fastlane/metadata/android/en-US/images/phoneScreenshots
 PASTILLE_RENDERS="$renders" ./gradlew "$@" :app:testDebugUnitTest \
-  --tests 'app.pastille.redesign.ListLight' --tests 'app.pastille.redesign.StoreKeyboard' \
-  --tests 'app.pastille.redesign.StoreClipboard' --tests 'app.pastille.redesign.StickersLight' \
-  --tests 'app.pastille.redesign.EditorLight' --tests 'app.pastille.redesign.SettingsLight' \
-  --tests 'app.pastille.redesign.StoreIcon'
+  --tests 'app.beansontoast.pastille.redesign.ListLight' --tests 'app.beansontoast.pastille.redesign.StoreKeyboard' \
+  --tests 'app.beansontoast.pastille.redesign.StoreClipboard' --tests 'app.beansontoast.pastille.redesign.StickersLight' \
+  --tests 'app.beansontoast.pastille.redesign.EditorLight' --tests 'app.beansontoast.pastille.redesign.SettingsLight' \
+  --tests 'app.beansontoast.pastille.redesign.StoreIcon'
 # Copy only once every render exists, so a failed run never leaves a half-updated listing.
 for f in list-light store-keyboard-light store-clipboard-light stickers-light editor-light settings-light \
   store-icon-512 store-icon-1024 store-icon-monochrome-1024; do

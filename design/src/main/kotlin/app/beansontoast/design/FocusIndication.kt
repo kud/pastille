@@ -1,4 +1,4 @@
-package app.beansontoast.pastille.ui.theme
+package app.beansontoast.design
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.snap
@@ -27,11 +27,10 @@ import androidx.compose.ui.node.DelegatingNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.unit.dp
-import app.beansontoast.pastille.ime.LocalReduceMotion
 import kotlinx.coroutines.launch
 
 /**
- * Ported from tutti's TuttiIndication (Iris, 2026-10-28), so a keyboard or switch-access user sees
+ * tutti's indication, so a keyboard or switch-access user sees
  * where focus is. One indication for every pressable thing (Iris's interaction spec): state layers for pressed
  * (12 %), hovered (8 %) and dragged (16 %) in [layerColor], and a 3 dp focus ring that follows
  * [shape], 3 dp outside it or, with [ringInset], inside (full-width rows). With [ripple] the
@@ -43,7 +42,7 @@ import kotlinx.coroutines.launch
  * Reduced motion: the layer fades in over 120 ms instead of landing with the press-in. The ring
  * appears at once and leaves over 120 ms in both modes.
  */
-class PastilleIndication(
+class FocusIndication(
     private val shape: Shape,
     private val layerColor: Color,
     private val ringColor: Color,
@@ -51,9 +50,9 @@ class PastilleIndication(
     private val ringInset: Boolean = false,
 ) : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode =
-        PastilleIndicationNode(interactionSource, shape, layerColor, ringColor, ringInset, ripple?.create(interactionSource))
+        FocusIndicationNode(interactionSource, shape, layerColor, ringColor, ringInset, ripple?.create(interactionSource))
 
-    override fun equals(other: Any?): Boolean = other is PastilleIndication &&
+    override fun equals(other: Any?): Boolean = other is FocusIndication &&
         shape == other.shape && layerColor == other.layerColor && ringColor == other.ringColor &&
         ripple == other.ripple && ringInset == other.ringInset
 
@@ -67,21 +66,21 @@ class PastilleIndication(
     }
 }
 
-/** A [PastilleIndication] in the theme's colours: the ring is always `onSurface`. */
+/** A [FocusIndication] in the theme's colours: the ring is always `onSurface`. */
 @Composable
-fun rememberPastilleIndication(
+fun rememberFocusIndication(
     shape: Shape,
     layerColor: Color = MaterialTheme.colorScheme.onSurface,
     ripple: Boolean = false,
     ringInset: Boolean = false,
-): PastilleIndication {
+): FocusIndication {
     val ringColor = MaterialTheme.colorScheme.onSurface
     return remember(shape, layerColor, ringColor, ripple, ringInset) {
-        PastilleIndication(shape, layerColor, ringColor, if (ripple) ripple() else null, ringInset)
+        FocusIndication(shape, layerColor, ringColor, if (ripple) ripple() else null, ringInset)
     }
 }
 
-private class PastilleIndicationNode(
+private class FocusIndicationNode(
     private val interactionSource: InteractionSource,
     private val shape: Shape,
     private val layerColor: Color,
@@ -116,7 +115,7 @@ private class PastilleIndicationNode(
                     is DragInteraction.Stop -> drags -= interaction.start
                     is DragInteraction.Cancel -> drags -= interaction.start
                 }
-                val reduced = currentValueOf(LocalReduceMotion)
+                val reduced = currentValueOf(LocalReducedMotion)
                 if (drawsLayer) {
                     val target = when {
                         drags.isNotEmpty() -> DRAGGED

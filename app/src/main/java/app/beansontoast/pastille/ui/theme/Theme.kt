@@ -4,6 +4,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.runtime.remember
+import app.beansontoast.design.LocalReducedMotion
+import app.beansontoast.design.rememberFocusIndication
 import app.beansontoast.pastille.ime.LocalReduceMotion
 import app.beansontoast.pastille.ime.PastilleMotion
 import app.beansontoast.pastille.ime.rememberReducedMotion
@@ -124,10 +126,11 @@ fun PastilleTheme(
             // on the dark ground. onSurface is the ground's own content colour, in both themes.
             CompositionLocalProvider(
                 LocalReduceMotion provides reduceMotion,
+                LocalReducedMotion provides reduceMotion,
                 LocalContentColor provides colors.onSurface,
                 // The ripple everywhere, plus a 3dp focus ring inside the pressed shape, so focus
                 // from a keyboard or switch access is never only a faint tint.
-                LocalIndication provides rememberPastilleIndication(RectangleShape, ripple = true, ringInset = true),
+                LocalIndication provides rememberFocusIndication(RectangleShape, ripple = true, ringInset = true),
                 content = content,
             )
         },

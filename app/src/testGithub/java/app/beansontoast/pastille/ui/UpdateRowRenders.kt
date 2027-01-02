@@ -51,7 +51,6 @@ class UpdateRowRenders {
                 Column(Modifier.background(MaterialTheme.colorScheme.surface)) {
                     states.forEach { (subtitle, slot) ->
                         UpdateRowContent(subtitle, slot, onAction = {}, onLater = {}.takeIf { slot == UpdateSlot.Reserved })
-                        SettingsHairline()
                     }
                     Snackbar(
                         modifier = Modifier.padding(12.dp),

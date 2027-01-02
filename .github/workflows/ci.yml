@@ -45,7 +45,7 @@ jobs:
       # Unsigned: the release key is only ever written by the release job below. Two flavours
       # (docs/adr/0001-in-app-updates.md): every assemble and lint first runs checkNoNetwork*, which
       # fails if the fdroid build's merged manifest asks for INTERNET or any network permission.
-      - run: ./gradlew --no-daemon assembleDebug assembleRelease testGithubDebugUnitTest testFdroidDebugUnitTest lintGithubDebug lintFdroidDebug
+      - run: ./gradlew --no-daemon assembleDebug assembleRelease testGithubDebugUnitTest testFdroidDebugUnitTest lintGithubDebug lintFdroidDebug :design:testDebugUnitTest :design:lintDebug
       - uses: actions/upload-artifact@v7
         with:
           name: pastille-debug-apk

@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import app.beansontoast.design.StateSwitch
 import app.beansontoast.pastille.images.AnimatedSticker
 import app.beansontoast.pastille.ime.LocalReduceMotion
 import app.beansontoast.pastille.ime.PastilleMotion
@@ -174,6 +175,6 @@ private fun StickerSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        PastilleSwitch(checked = checked)
+        StateSwitch(checked = checked)
     }
 }

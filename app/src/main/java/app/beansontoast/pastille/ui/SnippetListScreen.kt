@@ -1,6 +1,8 @@
 package app.beansontoast.pastille.ui
 
 import androidx.compose.foundation.layout.offset
+import app.beansontoast.design.Choice
+import app.beansontoast.design.SegmentedControl
 import app.beansontoast.pastille.settings.KeyboardMode
 import app.beansontoast.pastille.ime.modeIcon
 import androidx.compose.material.icons.rounded.Keyboard
@@ -113,9 +115,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -193,6 +192,7 @@ import app.beansontoast.pastille.share.sendToPhone
 import androidx.compose.material.icons.automirrored.rounded.SendToMobile
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import app.beansontoast.pastille.qr.SnippetQr
 import app.beansontoast.pastille.qr.SnippetQrDialog
 import app.beansontoast.pastille.qr.QR_TOO_LONG
@@ -677,7 +677,6 @@ fun SnippetListScreen(
                     } else {
                         ModeSwitch(
                             stickers = stickersMode,
-                            enabled = true,
                             onSelect = { stickersMode = it },
                         )
                     }
@@ -1496,44 +1495,19 @@ internal const val MODE_SWITCH_TAG = "mode-switch"
 internal const val WORDMARK_TAG = "wordmark"
 internal const val SNIPPET_ROW_TAG = "snippet-row"
 
-/** Snippets | Stickers. Material's own check marks the selected side, so it never rests on colour. */
+/** Snippets | Stickers, each with its keyboard tab's glyph; the chosen side swaps it for the check. */
 @Composable
-private fun ModeSwitch(stickers: Boolean, enabled: Boolean, onSelect: (Boolean) -> Unit) {
-    SingleChoiceSegmentedButtonRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 4.dp)
-            .testTag(MODE_SWITCH_TAG),
-    ) {
-        listOf(false to "Snippets", true to "Stickers").forEachIndexed { index, (value, label) ->
-            SegmentedButton(
-                selected = stickers == value,
-                onClick = { onSelect(value) },
-                enabled = enabled,
-                shape = SegmentedButtonDefaults.itemShape(index, 2),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    activeBorderColor = MaterialTheme.colorScheme.outline,
-                    inactiveContainerColor = Color.Transparent,
-                    inactiveContentColor = MaterialTheme.colorScheme.onSurface,
-                    inactiveBorderColor = MaterialTheme.colorScheme.outline,
-                ),
-                modifier = Modifier.heightIn(min = 48.dp),
-                // The keyboard tab's glyph; the selected half swaps it for the check, as in the share sheet.
-                icon = {
-                    SegmentedButtonDefaults.Icon(active = stickers == value) {
-                        Icon(
-                            modeIcon(if (value) KeyboardMode.Stickers else KeyboardMode.Snippets),
-                            contentDescription = null,
-                            modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
-                        )
-                    }
-                },
-                label = { Text(label, maxLines = 1) },
-            )
-        }
-    }
+private fun ModeSwitch(stickers: Boolean, onSelect: (Boolean) -> Unit) {
+    SegmentedControl(
+        label = "Show",
+        options = listOf(
+            Choice(false, "Snippets", icon = rememberVectorPainter(modeIcon(KeyboardMode.Snippets))),
+            Choice(true, "Stickers", icon = rememberVectorPainter(modeIcon(KeyboardMode.Stickers))),
+        ),
+        selected = stickers,
+        onSelect = onSelect,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp).testTag(MODE_SWITCH_TAG),
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)

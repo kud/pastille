@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -23,9 +22,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import app.beansontoast.design.OpensChevron
+import app.beansontoast.design.SettingsGroup
+import app.beansontoast.design.SettingsRow
 import app.beansontoast.pastille.clipboard.copyOwnText
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.beansontoast.pastille.BuildConfig
@@ -54,9 +56,10 @@ internal fun AboutGroup() {
     SettingsGroup(title = "About") {
         SettingsRow(
             title = "Pastille",
-            subtitle = "Version $version",
-            icon = Icons.Rounded.Info,
-            modifier = Modifier.clickable(onClickLabel = "Copy version") {
+            detail = "Version $version",
+            icon = rememberVectorPainter(Icons.Rounded.Info),
+            onClickLabel = "Copy version",
+            onClick = {
                 copyOwnText(context, "Pastille $version")
                 // Android 13 and later confirm a copy themselves.
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
@@ -66,20 +69,17 @@ internal fun AboutGroup() {
         )
         // The github build's updater; nothing in the fdroid build.
         UpdateAboutRow()
-        SettingsHairline()
         SettingsRow(
             title = "Made by",
-            subtitle = STUDIO,
-            icon = Icons.Rounded.Groups,
-            // Not tappable, so TalkBack reads title and value as one item.
-            modifier = Modifier.semantics(mergeDescendants = true) {},
+            detail = STUDIO,
+            icon = rememberVectorPainter(Icons.Rounded.Groups),
         )
-        SettingsHairline()
         SettingsRow(
             title = "Source code",
-            subtitle = "github.com/kud/pastille",
-            icon = Icons.Rounded.Code,
-            modifier = Modifier.clickable(onClickLabel = "Open in browser") {
+            detail = "github.com/kud/pastille",
+            icon = rememberVectorPainter(Icons.Rounded.Code),
+            onClickLabel = "Open in browser",
+            onClick = {
                 try {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SOURCE_URL)))
                 } catch (_: ActivityNotFoundException) {
@@ -95,30 +95,27 @@ internal fun AboutGroup() {
                 )
             },
         )
-        SettingsHairline()
         SettingsRow(
             title = "Licence",
-            subtitle = "GPL-3.0-or-later",
-            icon = Icons.Rounded.Gavel,
-            // Not tappable, so TalkBack reads title and value as one item.
-            modifier = Modifier.semantics(mergeDescendants = true) {},
+            detail = "GPL-3.0-or-later",
+            icon = rememberVectorPainter(Icons.Rounded.Gavel),
         )
-        SettingsHairline()
         SettingsRow(
             title = "Third-party notices",
-            subtitle = "Code from others that Pastille includes",
-            icon = Icons.Rounded.Description,
-            modifier = Modifier.clickable(onClickLabel = "Open notices") { showNotices = true },
-            trailing = { SettingsChevron() },
+            detail = "Code from others that Pastille includes",
+            icon = rememberVectorPainter(Icons.Rounded.Description),
+            onClickLabel = "Open notices",
+                onClick = { showNotices = true },
+            trailing = { OpensChevron() },
         )
         if (hasCrashReport) {
-            SettingsHairline()
             SettingsRow(
                 title = "Last crash report",
-                subtitle = "To copy into a bug report",
-                icon = Icons.Rounded.BugReport,
-                modifier = Modifier.clickable(onClickLabel = "Open report") { showCrash = true },
-                trailing = { SettingsChevron() },
+                detail = "To copy into a bug report",
+                icon = rememberVectorPainter(Icons.Rounded.BugReport),
+                onClickLabel = "Open report",
+                onClick = { showCrash = true },
+                trailing = { OpensChevron() },
             )
         }
     }

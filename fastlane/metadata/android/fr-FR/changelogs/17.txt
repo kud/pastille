@@ -1,0 +1,3 @@
+Après cette mise à jour, réactivez Pastille une fois dans les réglages des claviers d'Android et rajoutez sa tuile aux Réglages rapides si vous l'utilisez : aucune donnée n'est perdue.
+
+Nouvelle apparence, animations plus fluides, vue Presse-papiers dans le clavier. Sauvegarde des images et stickers, synchronisation de deux téléphones via un fichier choisi. Envoi d'un extrait vers un autre téléphone ou en code QR. Section À propos. Échecs de synchronisation mieux expliqués.

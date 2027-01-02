@@ -1,0 +1,20 @@
+Pastille est un clavier que vous n'ouvrez que lorsque vous voulez coller quelque chose. Touchez un extrait enregistré, un sticker, une image récente ou ce que vous venez de copier : l'élément arrive directement dans le champ de texte, puis Pastille vous rend votre clavier habituel.
+
+<b>Fonctionnalités</b>
+<ul>
+<li>Vos propres extraits de texte, classés dans des dossiers</li>
+<li>Des stickers, insérés sous forme d'images dans les applications qui les acceptent</li>
+<li>Les images récentes des dossiers que vous choisissez, comme les captures d'écran ou l'appareil photo</li>
+<li>La vue Presse-papiers du clavier : vos dernières copies, prêtes à être collées ou conservées comme extraits</li>
+<li>Le partage d'un texte ou d'une image vers Pastille, depuis n'importe quelle application, pour les conserver</li>
+<li>L'envoi d'un extrait ou d'un sticker avec Quick Share, ou avec « Send to another phone »</li>
+<li>L'affichage d'un extrait en code QR, à lire avec l'appareil photo d'un autre téléphone</li>
+<li>La synchronisation avec un fichier que vous choisissez, dans Drive, pCloud ou sur le téléphone</li>
+<li>Une corbeille, pour récupérer un extrait supprimé</li>
+<li>Une tuile dans les Réglages rapides</li>
+<li>Le retour à votre clavier habituel après le collage</li>
+<li>Des thèmes et des hauteurs de panneau adaptés à votre téléphone</li>
+</ul>
+
+<b>Privé par conception</b>
+Pastille n'a pas l'autorisation d'accéder à Internet. Vos extraits, stickers et images restent sur votre téléphone, sauf si vous les exportez, les partagez ou les sauvegardez vous-même.

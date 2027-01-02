@@ -3,6 +3,7 @@ package app.beansontoast.pastille.ui
 import app.beansontoast.design.ActionMenu
 import app.beansontoast.design.MenuAction
 import app.beansontoast.design.MenuDivider
+import app.beansontoast.design.MessageKind
 import app.beansontoast.pastille.share.shareSnippet
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.ui.platform.LocalContext
@@ -82,6 +83,7 @@ internal fun StickerManageGrid(
         return
     }
     val haptics = app.beansontoast.pastille.ui.rememberHaptics()
+    val say = rememberSay()
     val context = LocalContext.current
     val density = LocalDensity.current
     val gridState = rememberLazyGridState()
@@ -140,7 +142,7 @@ internal fun StickerManageGrid(
                             })
                             MenuAction("Share", rememberVectorPainter(Icons.Rounded.Share), onClick = {
                                 menuOpen = false
-                                shareSnippet(context, sticker)
+                                if (!shareSnippet(context, sticker)) say(IMAGE_GONE, MessageKind.PROBLEM)
                             })
                             MenuDivider()
                             MenuAction("Delete", rememberVectorPainter(Icons.Rounded.Delete), destructive = true, onClick = {

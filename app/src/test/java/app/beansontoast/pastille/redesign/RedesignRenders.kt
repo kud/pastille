@@ -162,6 +162,10 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
         "message" -> message()
         "messages" -> messages("messages") { MessageHost(it, problemLabel = "Problem") }
         "messages-huge" -> messages("messages-huge") { MessageHost(it, problemLabel = "Problem") }
+        "messages-still" -> {
+            android.provider.Settings.Global.putFloat(app.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+            messages("messages-still") { MessageHost(it, problemLabel = "Problem") }
+        }
         "messages-plain" -> messages("messages-plain") { SnackbarHost(it) }
         "list-menu" -> listMenu()
         "row-menu", "row-menu-huge", "row-menu-narrow" -> rowMenu(screen)
@@ -652,6 +656,8 @@ class MessageDark : RedesignRenders(true, "message")
 class MessageLight : RedesignRenders(false, "message")
 class MessagesDark : RedesignRenders(true, "messages")
 class MessagesLight : RedesignRenders(false, "messages")
+class MessagesStillDark : RedesignRenders(true, "messages-still")
+class MessagesStillLight : RedesignRenders(false, "messages-still")
 class MessagesPlainDark : RedesignRenders(true, "messages-plain")
 class MessagesPlainLight : RedesignRenders(false, "messages-plain")
 @Config(fontScale = 2f) class MessagesHugeDark : RedesignRenders(true, "messages-huge")

@@ -1373,7 +1373,7 @@ Erwann asked for tutti's settings components in Pastille: the cards, the switche
 
 Erwann: « lance la suite, les messages, menus et panneaux ». One message look, after tutti: a tonal card in Pastille's own colours instead of Material's inverse bar, which flashed light over a dark screen (`MessageHost` and `showMessage` in `:design`).
 
-- **The kind is a glyph and words, never colour alone:** a check circle for done, an i for news, the warning triangle for a problem (TalkBack hears "Problem" before the sentence), a spinner for work under way.
+- **The kind is a glyph and words, never colour alone:** a check circle for done, an i for news, the warning triangle for a problem (TalkBack hears "Problem" before the sentence), a spinner for work under way, an hourglass when Android's animations are off.
 - **The action** (Undo, Clear now, Install) stays at the end of the words while they keep to two lines there, else it goes under them, so a large font never squeezes the sentence.
 - **Behaviour is unchanged:** messages queue, last as long as before (longer with TalkBack), and every Undo does what it did. They sit in the Scaffold's slot, above the floating button, the keyboard and the navigation bar.
 - **Settings and the editor** now say theirs on the screen instead of in a system toast.

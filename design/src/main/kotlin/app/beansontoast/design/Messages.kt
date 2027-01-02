@@ -45,7 +45,7 @@ enum class MessageKind {
     /** It didn't work: the warning triangle, and a word for TalkBack before the sentence. */
     PROBLEM,
 
-    /** Under way: a spinner, still under reduced motion. */
+    /** Under way: a spinner, or an hourglass under reduced motion: a stopped spinner is only a sliver. */
     WORKING,
 }
 
@@ -139,7 +139,7 @@ private fun MessageGlyph(kind: MessageKind, problemLabel: String) {
     val size = Modifier.size(20.dp)
     when (kind) {
         MessageKind.WORKING -> if (LocalReducedMotion.current) {
-            CircularProgressIndicator(progress = { 0.75f }, modifier = size, strokeWidth = 2.dp)
+            Icon(painterResource(R.drawable.gamme_hourglass), null, size, scheme.onSurfaceVariant)
         } else {
             CircularProgressIndicator(size, strokeWidth = 2.dp)
         }

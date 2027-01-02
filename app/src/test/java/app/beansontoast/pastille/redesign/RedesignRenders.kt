@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,6 +37,10 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -372,7 +377,12 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
                 if (host) {
                     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
                         ChatHost(
-                            field = if (clipboard) "Order #48213 ships Thursday" else "Sorry, running about ten minutes late, start without me.",
+                            messages = if (clipboard) {
+                                listOf("Are we still on for tonight?" to false, "Of course!" to true, "When and where?" to false)
+                            } else {
+                                listOf("Are we still on for tonight?" to false, "Yes! Leaving now" to true)
+                            },
+                            field = if (clipboard) "See you at the station at 6" else "Sorry, running about ten minutes late, start without me.",
                             modifier = Modifier.weight(1f),
                         )
                         KeyboardTheme(palette = palette) {
@@ -600,44 +610,77 @@ class ImportDark : RedesignRenders(true, "import")
 class ImportLight : RedesignRenders(false, "import")
 class ImportBackupLight : RedesignRenders(false, "import-backup")
 // The store listing (scripts/store-images.sh): the keyboard over an invented chat, and the icons.
-class StoreKeyboard : RedesignRenders(false, "store-keyboard")
-class StoreClipboard : RedesignRenders(false, "store-clipboard")
+class StoreKeyboard : RedesignRenders(true, "store-keyboard")
+class StoreClipboard : RedesignRenders(true, "store-clipboard")
 class StoreIcon : RedesignRenders(false, "store-icon")
 
-/** An invented messaging screen, so the keyboard reads as a keyboard. Not any real app's chrome. */
+/** An invented messaging screen, so the keyboard reads as a keyboard. Not any real app's chrome. [messages]: text to mine. */
 @androidx.compose.runtime.Composable
-private fun ChatHost(field: String, modifier: Modifier = Modifier) {
+private fun ChatHost(messages: List<Pair<String, Boolean>>, field: String, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(scheme.tertiaryContainer), contentAlignment = Alignment.Center) {
-                Text("S", style = MaterialTheme.typography.titleMedium, color = scheme.onTertiaryContainer)
+            Box(Modifier.size(40.dp).clip(CircleShape).background(scheme.primaryContainer), contentAlignment = Alignment.Center) {
+                Text("S", style = MaterialTheme.typography.titleMedium, color = scheme.onPrimaryContainer)
             }
             Spacer(Modifier.width(12.dp))
             Text("Sam", style = MaterialTheme.typography.titleLarge, color = scheme.onSurface)
         }
         Spacer(Modifier.weight(1f))
-        Bubble("Are we still on for tonight?", mine = false)
-        Bubble("Yes! Leaving now", mine = true)
+        messages.forEach { (text, mine) -> Bubble(text, mine) }
         Spacer(Modifier.height(12.dp))
-        Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp)).background(scheme.surfaceContainerHigh)
-                .padding(horizontal = 20.dp, vertical = 14.dp),
-        ) { Text(field, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurface) }
+        ComposeBar(field)
     }
 }
 
+/** The field being typed in, unmistakably: its own bar on the keyboard, a cursor after the text, a send button. */
+@androidx.compose.runtime.Composable
+private fun ComposeBar(text: String) {
+    val scheme = MaterialTheme.colorScheme
+    var layout by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+    androidx.compose.material3.HorizontalDivider(color = scheme.outlineVariant)
+    Row(
+        Modifier.fillMaxWidth().background(scheme.surfaceContainerLow).padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        Box(
+            Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(scheme.surface)
+                .border(1.dp, scheme.outline, RoundedCornerShape(24.dp)).padding(horizontal = 18.dp, vertical = 12.dp),
+        ) {
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyLarge,
+                color = scheme.onSurface,
+                onTextLayout = { layout = it },
+                modifier = Modifier.padding(end = 4.dp).drawWithContent {
+                    drawContent()
+                    layout?.getCursorRect(text.length)?.let {
+                        drawRect(scheme.primary, it.topLeft.copy(x = it.left + 1.dp.toPx()), androidx.compose.ui.geometry.Size(2.dp.toPx(), it.height))
+                    }
+                },
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.size(48.dp).clip(CircleShape).background(scheme.primary), contentAlignment = Alignment.Center) {
+            androidx.compose.material3.Icon(
+                androidx.compose.material.icons.Icons.AutoMirrored.Rounded.Send, contentDescription = null, tint = scheme.onPrimary,
+            )
+        }
+    }
+}
+
+/** Sam's on the left, mine on the right; the square corner points at whoever speaks, so the side isn't told by colour. */
 @androidx.compose.runtime.Composable
 private fun Bubble(text: String, mine: Boolean) {
     val scheme = MaterialTheme.colorScheme
+    val shape = if (mine) RoundedCornerShape(20.dp, 20.dp, 4.dp, 20.dp) else RoundedCornerShape(20.dp, 20.dp, 20.dp, 4.dp)
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
         Text(
             text,
             style = MaterialTheme.typography.bodyLarge,
-            color = if (mine) scheme.onPrimaryContainer else scheme.onSurface,
-            modifier = Modifier.clip(RoundedCornerShape(20.dp))
-                .background(if (mine) scheme.primaryContainer else scheme.surfaceContainerHighest)
+            color = if (mine) scheme.onPrimary else scheme.onSurface,
+            modifier = Modifier.clip(shape)
+                .background(if (mine) scheme.primary else scheme.surfaceContainerHigh)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         )
     }

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Gavel
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +32,7 @@ import app.beansontoast.pastille.BuildConfig
 import app.beansontoast.pastille.crash.CrashLog
 
 private const val SOURCE_URL = "https://github.com/kud/pastille"
+internal const val STUDIO = "Beans on Toast"
 
 /** "0.1.5 (16)", plus "debug" for the debug build, which installs beside the release one. */
 internal fun versionLabel(versionName: String, versionCode: Int, debug: Boolean): String =
@@ -64,6 +66,14 @@ internal fun AboutGroup() {
         )
         // The github build's updater; nothing in the fdroid build.
         UpdateAboutRow()
+        SettingsHairline()
+        SettingsRow(
+            title = "Made by",
+            subtitle = STUDIO,
+            icon = Icons.Rounded.Groups,
+            // Not tappable, so TalkBack reads title and value as one item.
+            modifier = Modifier.semantics(mergeDescendants = true) {},
+        )
         SettingsHairline()
         SettingsRow(
             title = "Source code",

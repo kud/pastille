@@ -2,10 +2,13 @@ Categories:
   - Keyboard & IME
   - Writing
 License: GPL-3.0-or-later
-AuthorName: Erwann Mest
+AuthorName: Beans on Toast
+AuthorEmail: support+pastille@beansontoast.app
+AuthorWebSite: https://beansontoast.app
 SourceCode: https://github.com/kud/pastille
 IssueTracker: https://github.com/kud/pastille/issues
 Changelog: https://github.com/kud/pastille/releases
+Donate: https://ko-fi.com/kud
 
 AutoName: Pastille
 

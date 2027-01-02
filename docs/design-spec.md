@@ -1045,7 +1045,7 @@ The Settings screen was one long column of `ListItem`s under `primary` section h
 | Keyboard | Style (preview + the inline radio list), Height (preview, Portrait and Landscape segmented rows), Show in the keyboard (Snippets / Stickers / Images), Return after a snippet, Switch back to (an inline radio list) |
 | Clipboard | Clear clipboard after copying (a dialog of radio rows: Off, 5 s, 10 s, 30 s, 1 min) |
 | Photos | Photo access, Return after an image |
-| About | Pastille (version), Source code, Licence, Third-party notices, Last crash report (only when one exists) |
+| About | Pastille (version), Made by, Source code, Licence, Third-party notices, Last crash report (only when one exists) |
 
 **Row anatomy** (shared composables in `ui/SettingsGroup.kt`: `SettingsGroup`, `SettingsRow`, `SettingsRowDetail`, `SettingsHairline`, `SettingsChevron`)
 
@@ -1068,6 +1068,7 @@ The Settings screen was one long column of `ListItem`s under `primary` section h
 **About** (Iris, 2026-10-28; Erwann: « Dans les settings on veut le about et la version »)
 
 - [x] **Pastille:** subtitle "Version 0.1.5 (16)", from `BuildConfig` (`versionName (versionCode)`, "· debug" on the debug build, which installs beside the release one). Tapping copies "Pastille 0.1.5 (16)" (TalkBack: "Copy version"); a toast confirms below Android 13, where the system doesn't.
+- [x] **Made by:** "Beans on Toast", the studio. Not tappable.
 - [x] **Source code:** "github.com/kud/pastille", an `ACTION_VIEW` intent to the browser (TalkBack: "Open in browser"), with a trailing `OpenInNew` rather than the chevron, since it leaves the app. It needs no `INTERNET` permission (the fdroid build has none).
 - [x] **Licence:** "GPL-3.0-or-later", the SPDX id as the subtitle. Not tappable.
 - [x] **Third-party notices (2026-10-28):** "Code from others that Pastille includes", with a chevron; opens a plain `AlertDialog` listing each notice (name in `titleSmall`, what it is for in `bodyMedium` `onSurfaceVariant`, the licence text selectable in monospace `bodySmall`), from `THIRD_PARTY_NOTICES` in `ui/ThirdPartyNoticesDialog.kt`, which mirrors `docs/third-party-notices.md`. Offline: the MIT notice must ship in the APK, not only on GitHub.

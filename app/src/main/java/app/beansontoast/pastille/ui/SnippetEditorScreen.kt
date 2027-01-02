@@ -30,14 +30,14 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import app.beansontoast.design.ActionMenu
+import app.beansontoast.design.MenuAction
 import app.beansontoast.design.MessageKind
 import app.beansontoast.design.showMessage
 import app.beansontoast.pastille.share.shareSnippet
 import kotlinx.coroutines.delay
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +60,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -247,18 +248,14 @@ fun SnippetEditorScreen(
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(Icons.Rounded.MoreVert, contentDescription = "More options")
                     }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text("Share") },
-                            leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null) },
-                            onClick = {
-                                menuOpen = false
-                                val current = record.copy(title = title, text = text)
-                                if (!shareSnippet(context, current)) {
-                                    scope.launch { messages.showMessage(IMAGE_GONE, MessageKind.PROBLEM) }
-                                }
-                            },
-                        )
+                    ActionMenu(expanded = menuOpen, onDismiss = { menuOpen = false }) {
+                        MenuAction("Share", rememberVectorPainter(Icons.Rounded.Share), onClick = {
+                            menuOpen = false
+                            val current = record.copy(title = title, text = text)
+                            if (!shareSnippet(context, current)) {
+                                scope.launch { messages.showMessage(IMAGE_GONE, MessageKind.PROBLEM) }
+                            }
+                        })
                     }
                 }
             }
@@ -307,29 +304,17 @@ fun SnippetEditorScreen(
                     Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(20.dp))
                 }
             }
-            DropdownMenu(
-                expanded = folderExpanded,
-                onDismissRequest = { folderExpanded = false },
-            ) {
-                DropdownMenuItem(
-                    text = { Text("None (top level)") },
-                    onClick = {
-                        categoryId = null
+            if (folderExpanded) {
+                FolderSheet(
+                    title = "Folder",
+                    folders = categories.sortedBy { it.position },
+                    selected = categoryId,
+                    onSelect = {
+                        categoryId = it
                         folderExpanded = false
                     },
-                )
-                categories.sortedBy { it.position }.forEach { category ->
-                    DropdownMenuItem(
-                        text = { Text(category.name) },
-                        onClick = {
-                            categoryId = category.id
-                            folderExpanded = false
-                        },
-                    )
-                }
-                DropdownMenuItem(
-                    text = { Text("New folder…") },
-                    onClick = {
+                    onDismiss = { folderExpanded = false },
+                    onNew = {
                         folderExpanded = false
                         showCreateCategory = true
                     },

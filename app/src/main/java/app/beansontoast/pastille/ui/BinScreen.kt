@@ -32,8 +32,6 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,10 +59,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.beansontoast.design.ActionMenu
+import app.beansontoast.design.MenuAction
 import app.beansontoast.design.showMessage
 import app.beansontoast.pastille.data.SnippetRepository
 import app.beansontoast.pastille.model.CategoryRecord
@@ -119,11 +120,12 @@ fun BinScreen(repository: SnippetRepository, onBack: () -> Unit) {
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(Icons.Rounded.MoreVert, contentDescription = "More options")
                     }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text("Empty bin") },
-                            leadingIcon = { Icon(Icons.Rounded.DeleteForever, contentDescription = null) },
-                            enabled = binned.isNotEmpty(),
+                    ActionMenu(expanded = menuOpen, onDismiss = { menuOpen = false }) {
+                        MenuAction(
+                            "Empty bin",
+                            rememberVectorPainter(Icons.Rounded.DeleteForever),
+                            reason = if (binned.isEmpty()) "The bin is empty" else null,
+                            destructive = true,
                             onClick = {
                                 menuOpen = false
                                 confirmEmpty = true

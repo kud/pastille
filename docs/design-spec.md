@@ -1380,3 +1380,14 @@ Erwann: « lance la suite, les messages, menus et panneaux ». One message look,
 - **Still a toast, on purpose:** the tile's picker ("Copied") and the import dialog close as they speak, so no Pastille screen is left; the update sheet would cover the screen's own host.
 - **Android 13 and later** confirm a copy themselves, so "Copied" and "Version copied" are said only below 13. "Copied · clears in 30s" always shows: Android's notice has neither the time nor Clear now.
 - Renders: `PASTILLE_RENDERS=<dir> ./gradlew :app:testFdroidDebugUnitTest --tests 'app.beansontoast.pastille.redesign.Message*'`.
+
+## 28. Menus (2027-01-02) — overrides the menu lines of §6, §14 and §20
+
+One menu look, `ActionMenu` in `:design`, after tutti's: 12 dp corners on `surfaceContainerHigh` with a hairline edge.
+
+- **A glyph on every item that says what it does** (Erwann: « Utilise de plus en plus les icônes s'ils ont du sens »), decorative to TalkBack, which reads the words.
+- **The destructive item is last, under a divider,** with the bin glyph and the error colour: place and glyph tell it without the colour. What it does is unchanged, Undo and confirmations included.
+- **A disabled item says why** in words at full contrast: "Needs two snippets", "Too long for a QR code…", and now "The bin is empty".
+- **A menu is for actions, never for a value.** Move to folder and the editor's folder chip open a `ChoiceSheet` with the current folder checked (`FolderSheet`), as Switch back to does; New folder… sits under the list in the editor. Choosing the folder it is already in just closes the sheet.
+- The items and their order are as before, apart from the divider; the keyboard's own menus are untouched.
+- Renders: `PASTILLE_RENDERS=<dir> ./gradlew :app:testFdroidDebugUnitTest --tests 'app.beansontoast.pastille.redesign.RowMenu*' --tests 'app.beansontoast.pastille.redesign.Folders*' --tests 'app.beansontoast.pastille.redesign.ListMenu*'`.

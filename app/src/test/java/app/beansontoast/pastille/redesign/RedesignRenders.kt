@@ -1,6 +1,7 @@
 package app.beansontoast.pastille.redesign
 
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
 import android.app.Application
 import android.content.Context
@@ -160,6 +161,8 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
         "messages-huge" -> messages("messages-huge") { MessageHost(it, problemLabel = "Problem") }
         "messages-plain" -> messages("messages-plain") { SnackbarHost(it) }
         "list-menu" -> listMenu()
+        "row-menu", "row-menu-huge", "row-menu-narrow" -> rowMenu(screen)
+        "folders", "folders-huge", "folders-narrow" -> rowMenu(screen, folders = true)
         "reorder" -> reorder()
         "editor" -> editor()
         "settings" -> settings()
@@ -264,6 +267,16 @@ abstract class RedesignRenders(private val dark: Boolean, private val screen: St
         wait("Running late")
         compose.onNodeWithContentDescription("More options").performClick()
         wait("Reorder"); captureWindows("list-menu")
+    }
+    /** A snippet's long-press menu, and the folder list it opens. */
+    private fun rowMenu(name: String, folders: Boolean = false) {
+        seed(); PastilleSettings.forContext(app).appStickersMode = false
+        compose.setContent { PastilleTheme(darkTheme = dark) { SnippetListScreen(repository = repository, onCreate = {}, onEdit = {}, onOpenSettings = {}) } }
+        wait("Running late")
+        compose.onNodeWithText("Running late").performTouchInput { longClick() }
+        wait("Move to folder")
+        if (folders) { compose.onNodeWithText("Move to folder").performClick(); settle() }
+        captureWindows(name)
     }
     private fun reorder() {
         seed(); PastilleSettings.forContext(app).appStickersMode = false
@@ -609,6 +622,14 @@ class MessagesPlainLight : RedesignRenders(false, "messages-plain")
 @Config(fontScale = 2f) class MessagesHugeLight : RedesignRenders(false, "messages-huge")
 class ListMenuLight : RedesignRenders(false, "list-menu")
 class ListMenuDark : RedesignRenders(true, "list-menu")
+class RowMenuLight : RedesignRenders(false, "row-menu")
+class RowMenuDark : RedesignRenders(true, "row-menu")
+@Config(fontScale = 2f) class RowMenuHugeDark : RedesignRenders(true, "row-menu-huge")
+@Config(qualifiers = "w320dp-h640dp-xxhdpi") class RowMenuNarrowDark : RedesignRenders(true, "row-menu-narrow")
+class FoldersLight : RedesignRenders(false, "folders")
+class FoldersDark : RedesignRenders(true, "folders")
+@Config(fontScale = 2f) class FoldersHugeDark : RedesignRenders(true, "folders-huge")
+@Config(qualifiers = "w320dp-h640dp-xxhdpi") class FoldersNarrowDark : RedesignRenders(true, "folders-narrow")
 class ReorderDark : RedesignRenders(true, "reorder")
 class ReorderLight : RedesignRenders(false, "reorder")
 @Config(qualifiers = "w411dp-h860dp-xxhdpi") class ListWideDark : RedesignRenders(true, "list-wide")

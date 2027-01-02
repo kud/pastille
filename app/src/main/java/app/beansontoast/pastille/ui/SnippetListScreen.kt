@@ -1,7 +1,10 @@
 package app.beansontoast.pastille.ui
 
 import androidx.compose.foundation.layout.offset
+import app.beansontoast.design.ActionMenu
 import app.beansontoast.design.Choice
+import app.beansontoast.design.MenuAction
+import app.beansontoast.design.MenuDivider
 import app.beansontoast.design.MessageKind
 import app.beansontoast.design.SegmentedControl
 import app.beansontoast.design.showMessage
@@ -77,7 +80,6 @@ import androidx.compose.material.icons.automirrored.rounded.ShortText
 import androidx.compose.material.icons.automirrored.rounded.DriveFileMove
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
@@ -90,10 +92,7 @@ import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.ui.unit.DpOffset
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Surface
@@ -563,69 +562,32 @@ fun SnippetListScreen(
                         // Settings. Backup lives in Settings › Backup and keyboard setup in Settings ›
                         // Keyboard; "Keyboard setup" shows here only until Pastille is an enabled keyboard.
                         // One icon family (Rounded), one tint, and a 12dp card inset from the edge.
-                        val itemColors = MenuDefaults.itemColors(
-                            leadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            disabledLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
-                        )
-                        DropdownMenu(
-                            expanded = showMenu,
-                            onDismissRequest = { showMenu = false },
-                            shape = RoundedCornerShape(12.dp),
-                            offset = DpOffset((-8).dp, 0.dp),
-                        ) {
-                            DropdownMenuItem(
-                                text = {
-                                    // Disabled with a reason: the item says what it needs, at full contrast.
-                                    val canReorder = if (stickersMode) stickers.size > 1 else snippets.size > 1 || orderedFolders.size > 1
-                                    Column {
-                                        Text("Reorder")
-                                        if (!canReorder) {
-                                            Text(
-                                                if (stickersMode) "Needs two stickers" else "Needs two snippets",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                            )
-                                        }
-                                    }
-                                },
-                                leadingIcon = { Icon(Icons.Rounded.SwapVert, contentDescription = null) },
-                                colors = itemColors,
-                                // Reorder applies to the mode on screen.
-                                enabled = if (stickersMode) stickers.size > 1 else snippets.size > 1 || orderedFolders.size > 1,
+                        ActionMenu(expanded = showMenu, onDismiss = { showMenu = false }, offset = DpOffset((-8).dp, 0.dp)) {
+                            // Reorder applies to the mode on screen.
+                            val canReorder = if (stickersMode) stickers.size > 1 else snippets.size > 1 || orderedFolders.size > 1
+                            MenuAction(
+                                "Reorder",
+                                rememberVectorPainter(Icons.Rounded.SwapVert),
+                                reason = if (canReorder) null else if (stickersMode) "Needs two stickers" else "Needs two snippets",
                                 onClick = {
                                     showMenu = false
                                     searching = false
                                     reordering = true
                                 },
                             )
-                            DropdownMenuItem(
-                                text = { Text(if (binCount > 0) "Bin ($binCount)" else "Bin") },
-                                leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
-                                colors = itemColors,
-                                onClick = {
-                                    showMenu = false
-                                    onOpenBin()
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Settings") },
-                                leadingIcon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
-                                colors = itemColors,
-                                onClick = {
-                                    showMenu = false
-                                    onOpenSettings()
-                                },
-                            )
+                            MenuAction(if (binCount > 0) "Bin ($binCount)" else "Bin", rememberVectorPainter(Icons.Rounded.Delete), onClick = {
+                                showMenu = false
+                                onOpenBin()
+                            })
+                            MenuAction("Settings", rememberVectorPainter(Icons.Rounded.Settings), onClick = {
+                                showMenu = false
+                                onOpenSettings()
+                            })
                             if (showMenu && !isPastilleEnabled(context)) {
-                                DropdownMenuItem(
-                                    text = { Text("Keyboard setup") },
-                                    leadingIcon = { Icon(Icons.Rounded.Keyboard, contentDescription = null) },
-                                    colors = itemColors,
-                                    onClick = {
-                                        showMenu = false
-                                        context.startActivity(Intent(AndroidSettings.ACTION_INPUT_METHOD_SETTINGS))
-                                    },
-                                )
+                                MenuAction("Keyboard setup", rememberVectorPainter(Icons.Rounded.Keyboard), onClick = {
+                                    showMenu = false
+                                    context.startActivity(Intent(AndroidSettings.ACTION_INPUT_METHOD_SETTINGS))
+                                })
                             }
                             // The github build only: last, under a divider, while a newer build is known.
                             UpdateMenuItem(onOpenUpdate = { updating = true }, onDismissMenu = { showMenu = false })
@@ -1086,81 +1048,41 @@ internal fun SnippetRow(
                 )
                 }
             }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            ActionMenu(expanded = menuOpen, onDismiss = { menuOpen = false }) {
                 if (onMove != null && (folders.isNotEmpty() || snippet.categoryId != null)) {
-                    DropdownMenuItem(
-                        text = { Text("Move to folder") },
-                        leadingIcon = {
-                            Icon(Icons.Rounded.Folder, contentDescription = null)
-                        },
-                        onClick = {
-                            menuOpen = false
-                            moveMenuOpen = true
-                        },
-                    )
-                }
-                DropdownMenuItem(
-                    text = { Text("Share") },
-                    leadingIcon = {
-                        Icon(Icons.Rounded.Share, contentDescription = null)
-                    },
-                    onClick = {
+                    MenuAction("Move to folder", rememberVectorPainter(Icons.Rounded.Folder), onClick = {
                         menuOpen = false
-                        if (!shareSnippet(context, snippet)) say(IMAGE_GONE, MessageKind.PROBLEM)
-                    },
-                )
+                        moveMenuOpen = true
+                    })
+                }
+                MenuAction("Share", rememberVectorPainter(Icons.Rounded.Share), onClick = {
+                    menuOpen = false
+                    if (!shareSnippet(context, snippet)) say(IMAGE_GONE, MessageKind.PROBLEM)
+                })
                 // Text only: a camera reads it and shares it into Pastille. Too long for the
                 // biggest code, the item says so and Send to another phone, just below, carries it.
                 if (!snippet.isImage) {
                     val qrFits = remember(snippet.text) { SnippetQr.fits(snippet.text) }
-                    DropdownMenuItem(
-                        text = {
-                            Column {
-                                Text("Show QR code")
-                                if (!qrFits) {
-                                    Text(
-                                        text = QR_TOO_LONG,
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                }
-                            }
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Rounded.QrCode2, contentDescription = null)
-                        },
-                        enabled = qrFits,
-                        onClick = {
-                            menuOpen = false
-                            qrOpen = true
-                        },
-                    )
+                    MenuAction("Show QR code", rememberVectorPainter(Icons.Rounded.QrCode2), reason = if (qrFits) null else QR_TOO_LONG, onClick = {
+                        menuOpen = false
+                        qrOpen = true
+                    })
                 }
                 // A file, not text: Quick Share's "Open" on the other phone lands in "Import to
                 // Pastille", where plain text would only reach the clipboard.
-                DropdownMenuItem(
-                    text = { Text("Send to another phone") },
-                    leadingIcon = {
-                        Icon(Icons.AutoMirrored.Rounded.SendToMobile, contentDescription = null)
-                    },
-                    onClick = {
-                        menuOpen = false
-                        rowScope.launch {
-                            runCatching { BackupFiles.buildToSend(context, snippet) }
-                                .onSuccess { sendToPhone(context, it) }
-                                .onFailure { say(SEND_FAILED, MessageKind.PROBLEM) }
-                        }
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text("Delete") },
-                    leadingIcon = {
-                        Icon(Icons.Rounded.Delete, contentDescription = null)
-                    },
-                    onClick = {
-                        menuOpen = false
-                        onDelete()
-                    },
-                )
+                MenuAction("Send to another phone", rememberVectorPainter(Icons.AutoMirrored.Rounded.SendToMobile), onClick = {
+                    menuOpen = false
+                    rowScope.launch {
+                        runCatching { BackupFiles.buildToSend(context, snippet) }
+                            .onSuccess { sendToPhone(context, it) }
+                            .onFailure { say(SEND_FAILED, MessageKind.PROBLEM) }
+                    }
+                })
+                MenuDivider()
+                MenuAction("Delete", rememberVectorPainter(Icons.Rounded.Delete), destructive = true, onClick = {
+                    menuOpen = false
+                    onDelete()
+                })
             }
             if (qrOpen) {
                 SnippetQrDialog(
@@ -1169,46 +1091,20 @@ internal fun SnippetRow(
                     onDismiss = { qrOpen = false },
                 )
             }
-            if (onMove != null) {
-                DropdownMenu(expanded = moveMenuOpen, onDismissRequest = { moveMenuOpen = false }) {
-                    FolderChoice(
-                        name = "None (top level)",
-                        selected = snippet.categoryId == null,
-                        onClick = {
-                            moveMenuOpen = false
-                            onMove(null)
-                        },
-                    )
-                    folders.forEach { folder ->
-                        FolderChoice(
-                            name = folder.name,
-                            selected = snippet.categoryId == folder.id,
-                            onClick = {
-                                moveMenuOpen = false
-                                onMove(folder.id)
-                            },
-                        )
-                    }
-                }
+            if (onMove != null && moveMenuOpen) {
+                FolderSheet(
+                    title = "Move to folder",
+                    folders = folders,
+                    selected = snippet.categoryId,
+                    onSelect = { id ->
+                        moveMenuOpen = false
+                        if (id != snippet.categoryId) onMove(id)
+                    },
+                    onDismiss = { moveMenuOpen = false },
+                )
             }
         }
     }
-}
-
-@Composable
-private fun FolderChoice(name: String, selected: Boolean, onClick: () -> Unit) {
-    DropdownMenuItem(
-        text = { Text(name) },
-        leadingIcon = {
-            if (selected) {
-                Icon(Icons.Rounded.Check, contentDescription = "Current folder")
-            } else {
-                Spacer(Modifier.size(24.dp))
-            }
-        },
-        enabled = !selected,
-        onClick = onClick,
-    )
 }
 
 // The swipe-right action lives here and in the row's onSwipeStartToEnd, nowhere else.
@@ -1564,23 +1460,16 @@ private fun FolderTabs(
                             Modifier
                         },
                     )
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text("Rename") },
-                            leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
-                            onClick = {
-                                menuOpen = false
-                                onRename(folder)
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Delete") },
-                            leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
-                            onClick = {
-                                menuOpen = false
-                                onDelete(folder)
-                            },
-                        )
+                    ActionMenu(expanded = menuOpen, onDismiss = { menuOpen = false }) {
+                        MenuAction("Rename", rememberVectorPainter(Icons.Rounded.Edit), onClick = {
+                            menuOpen = false
+                            onRename(folder)
+                        })
+                        MenuDivider()
+                        MenuAction("Delete", rememberVectorPainter(Icons.Rounded.Delete), destructive = true, onClick = {
+                            menuOpen = false
+                            onDelete(folder)
+                        })
                     }
                 }
             }
